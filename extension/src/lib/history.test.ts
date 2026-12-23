@@ -39,6 +39,12 @@ describe('what this browser sent', () => {
     expect(await fakeBrowser.storage.local.get(null)).toEqual({ language: 'en' });
   });
 
+  it('reads as empty when storage cannot be read, so the card still draws', async () => {
+    await recordSent(report(1, ['core_use']));
+    vi.spyOn(fakeBrowser.storage.local, 'get').mockRejectedValue(new Error('storage is gone'));
+    expect(await sentHistory()).toEqual([]);
+  });
+
   it('keeps both entries when two panels send at the same moment', async () => {
     await Promise.all([recordSent(report(5, ['payment'])), recordSent(report(5, ['sign_in'], 'github'))]);
     expect((await sentHistory()).map((entry) => entry.serviceSlug).sort()).toEqual(['github', 'netflix']);

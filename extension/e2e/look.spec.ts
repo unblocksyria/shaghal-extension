@@ -92,71 +92,100 @@ test('an Arabic placeholder reads from the right, and typed Latin keeps its own 
   await expect(note).toHaveCSS('direction', 'ltr');
 });
 
-test('the fresh-check notice arrives without moving the vote and report buttons', async ({ page, panel }) => {
-  const stubbed = (method: string, path: string) =>
-    (JSON.parse(stubFor(method, path)?.body ?? '') as { data: Record<string, unknown> }).data;
-  const match = stubbed('POST', '/services/match');
-  const service = { ...(match.service as Record<string, unknown>), needsRetesting: true };
-  const checked = '2026-02-10T09:00:00.000Z';
-  const payment = { slug: 'payment', name: 'Payment', level: 'failing', description: null };
-  const record = {
-    ...stubbed('GET', '/services/netflix'),
-    needsRetesting: true,
-    functionalities: [{ ...payment, changedAt: checked, lastObservedAt: checked }],
-  };
-  let release = () => {};
-  const held = new Promise<void>((resolve) => (release = resolve));
-  await page.context().route(
-    (url) => url.pathname === '/services/match',
-    (route) => route.fulfill({ json: { data: { ...match, service } } }),
-  );
-  await page.context().route(
-    (url) => url.pathname === '/services/netflix',
-    async (route) => {
-      await held;
-      await route.fulfill({ json: { data: record } });
-    },
-  );
+const ENGLISH = {
+  vote: 'I need this',
+  test: 'Test it from Syria',
+  report: 'Report what works',
+  abroad: 'Tests only count from a Syrian connection.',
+};
+const ARABIC = {
+  vote: 'أحتاج إلى هذه الخدمة',
+  test: 'افحصها من سوريا',
+  report: 'أبلغ عمّا يعمل',
+  abroad: 'لا تُحتسب الفحوص إلا من اتصال سوري.',
+};
 
-  await show(page, panel);
-  const vote = panel.getByRole('button', { name: /I need this/ });
-  const report = panel.getByRole('button', { name: 'Report what works' });
-  const notice = panel.getByRole('note');
-  await expect(notice).toHaveCount(0);
-  const before = [await box(vote), await box(report)];
+// Longer text and a narrower panel both change how tall the notices are.
+for (const { name, language, width, text } of [
+  { name: 'English', language: 'en', width: 360, text: ENGLISH },
+  { name: 'Arabic', language: 'ar', width: 360, text: ARABIC },
+  { name: 'English at 320px', language: 'en', width: 320, text: ENGLISH },
+] as const) {
+  test(`the fresh-check notice arrives without moving the vote and report buttons, ${name}`, async ({
+    page,
+    panel,
+  }) => {
+    const stubbed = (method: string, path: string) =>
+      (JSON.parse(stubFor(method, path)?.body ?? '') as { data: Record<string, unknown> }).data;
+    const match = stubbed('POST', '/services/match');
+    const service = { ...(match.service as Record<string, unknown>), needsRetesting: true };
+    const checked = '2026-02-10T09:00:00.000Z';
+    const payment = { slug: 'payment', name: 'Payment', level: 'failing', description: null };
+    const record = {
+      ...stubbed('GET', '/services/netflix'),
+      needsRetesting: true,
+      functionalities: [{ ...payment, changedAt: checked, lastObservedAt: checked }],
+    };
+    let release = () => {};
+    const held = new Promise<void>((resolve) => (release = resolve));
+    await page.context().route(
+      (url) => url.pathname === '/services/match',
+      (route) => route.fulfill({ json: { data: { ...match, service } } }),
+    );
+    await page.context().route(
+      (url) => url.pathname === '/services/netflix',
+      async (route) => {
+        await held;
+        await route.fulfill({ json: { data: record } });
+      },
+    );
 
-  release();
-  await expect(notice).toContainText('Payment failed before');
-  expect([await box(vote), await box(report)]).toEqual(before);
-});
+    await show(page, panel, language);
+    await panel.setViewportSize({ width, height: 800 });
+    const vote = panel.getByRole('button', { name: text.vote });
+    const report = panel.getByRole('button', { name: text.report });
+    const notice = panel.getByRole('note');
+    await expect(notice).toHaveCount(0);
+    const before = [await box(vote), await box(report)];
 
-test('the Syrian-connection notice arrives without moving or swapping the buttons', async ({ page, panel }) => {
-  const match = (JSON.parse(stubFor('POST', '/services/match')?.body ?? '') as { data: Record<string, unknown> }).data;
-  // Untested, so the card leads with the test until it learns that one can't count from here.
-  const service = { ...(match.service as Record<string, unknown>), availability: 'unknown' };
-  let release = () => {};
-  const held = new Promise<void>((resolve) => (release = resolve));
-  await page.context().route(
-    (url) => url.pathname === '/services/match',
-    (route) => route.fulfill({ json: { data: { ...match, service } } }),
-  );
-  await page.context().route(
-    (url) => url.pathname === '/cdn-cgi/trace',
-    async (route) => {
-      await held;
-      await route.fulfill({ contentType: 'text/plain', body: 'loc=DE\n' });
-    },
-  );
+    release();
+    await expect(notice).toContainText('Payment');
+    expect([await box(vote), await box(report)]).toEqual(before);
+  });
 
-  await show(page, panel);
-  const vote = panel.getByRole('button', { name: /I need this/ });
-  const report = panel.getByRole('button', { name: /Test it from Syria|Report what works/ });
-  const notice = panel.getByText('Tests only count from a Syrian connection.');
-  await expect(notice).toHaveCount(0);
-  const before = [await box(vote), await box(report)];
+  test(`the Syrian-connection notice arrives without moving or swapping the buttons, ${name}`, async ({
+    page,
+    panel,
+  }) => {
+    const match = (JSON.parse(stubFor('POST', '/services/match')?.body ?? '') as { data: Record<string, unknown> })
+      .data;
+    // Untested, so the card leads with the test until it learns that one can't count from here.
+    const service = { ...(match.service as Record<string, unknown>), availability: 'unknown' };
+    let release = () => {};
+    const held = new Promise<void>((resolve) => (release = resolve));
+    await page.context().route(
+      (url) => url.pathname === '/services/match',
+      (route) => route.fulfill({ json: { data: { ...match, service } } }),
+    );
+    await page.context().route(
+      (url) => url.pathname === '/cdn-cgi/trace',
+      async (route) => {
+        await held;
+        await route.fulfill({ contentType: 'text/plain', body: 'loc=DE\n' });
+      },
+    );
 
-  release();
-  await expect(notice).toBeVisible();
-  await expect(report).toHaveText('Report what works');
-  expect([await box(vote), await box(report)]).toEqual(before);
-});
+    await show(page, panel, language);
+    await panel.setViewportSize({ width, height: 800 });
+    const vote = panel.getByRole('button', { name: text.vote });
+    const report = panel.getByRole('button', { name: new RegExp(`${text.test}|${text.report}`) });
+    const notice = panel.getByText(text.abroad);
+    await expect(notice).toHaveCount(0);
+    const before = [await box(vote), await box(report)];
+
+    release();
+    await expect(notice).toBeVisible();
+    await expect(report).toHaveText(text.report);
+    expect([await box(vote), await box(report)]).toEqual(before);
+  });
+}

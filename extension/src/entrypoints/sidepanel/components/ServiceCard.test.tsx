@@ -109,6 +109,29 @@ describe('pointing the tester at the gaps', () => {
     expect(screen.getByText('On record: Fails, checked 10 Feb, 2026')).toBeDefined();
   });
 
+  it('stops asking for a recheck this browser has already sent, but still says one is due', async () => {
+    fakeApi()
+      .on('POST', '/services/match', { data: matched({ needsRetesting: true }) })
+      .on('GET', '/services/netflix', {
+        data: record([part('payment', 'Payment', 'failing', '2026-02-10T09:00:00.000Z')], { needsRetesting: true }),
+      })
+      .install();
+
+    await openPanel('https://rechecked.example/');
+    const prompt = await screen.findByRole('note', {}, { timeout: 3000 });
+    expect(within(prompt).getByRole('button', { name: 'Check now' })).toBeDefined();
+
+    await recordSent({
+      kind: 'report',
+      serviceSlug: 'netflix',
+      serviceName: 'Netflix',
+      parts: [{ slug: 'payment', name: 'Payment', level: 'failing' }],
+    });
+    await waitFor(() => expect(screen.queryByRole('button', { name: 'Check now' })).toBeNull());
+    expect(screen.getByRole('note').textContent).toContain('Part of this record was checked before');
+    expect(screen.queryByRole('button', { name: 'Still fails? Payment' })).toBeNull();
+  });
+
   it('marks a part this browser reported recently instead of asking for it again', async () => {
     fakeApi()
       .on('POST', '/services/match', { data: match })

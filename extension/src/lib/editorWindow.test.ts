@@ -170,6 +170,19 @@ describe('the editor window', () => {
     expect(await result).toBeUndefined();
   });
 
+  it('carries on when some other window is closed', async () => {
+    vi.stubGlobal('window', { close: () => undefined });
+    const windows = fakeChrome();
+    const result = editInWindow(request);
+    const { panel } = await editorFor(windows);
+
+    windows.closeByUser(7);
+    expect(isEditorOpen()).toBe(true);
+    panel.save({ blob: new Blob(['edited']), edits });
+    expect(await (await result)?.blob.text()).toBe('edited');
+    panel.close();
+  });
+
   it('keeps one editor at a time: while one is open, another is refused', async () => {
     const windows = fakeChrome();
     const first = editInWindow(request);
