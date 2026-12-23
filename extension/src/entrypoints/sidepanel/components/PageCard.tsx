@@ -35,7 +35,6 @@ import {
   Globe,
   LoaderCircle,
   Mail,
-  PenLine,
   PlusCircle,
   RefreshCw,
   WifiOff,
@@ -45,13 +44,13 @@ function formatCount(count: number): string {
   return count.toLocaleString(intlLocale(activeLanguage()));
 }
 
-/** "Checked 1 Sep 2026", in the active locale. */
+/** "Checked 1 Sep, 2026", in the active locale. */
 function checkedText(iso: string | null): string | null {
   const date = shortDate(iso);
   return date === null ? null : i18next.t('card.checked', { date });
 }
 
-/** "Since 16 Feb 2026", in the active locale. */
+/** "Since 16 Feb, 2026", in the active locale. */
 function sinceText(iso: string | null | undefined): string | null {
   const date = shortDate(iso);
   return date === null ? null : i18next.t('card.since', { date });
@@ -73,7 +72,10 @@ const LEVEL_LABEL = {
 const countChip: React.CSSProperties = {
   // Logical property, so the chip stays at the end of the row in RTL.
   marginInlineStart: 'auto',
-  borderRadius: 6,
+  // The label wraps before the count does.
+  flexShrink: 0,
+  whiteSpace: 'nowrap',
+  borderRadius: 'var(--us-radius-inner)',
   padding: '2px 8px',
   fontSize: 'var(--us-text-xs)',
   lineHeight: '16px',
@@ -212,10 +214,10 @@ function VoteButton(props: { service: CatalogService }) {
           onFocus={() => voted !== null && prefetchTurnstileToken('vote')}
           disabled={voted === null}
           aria-busy={busy}
-          icon={busy ? <LoaderCircle size={16} style={{ animation: 'spin 1s linear infinite' }} /> : current.icon}
+          icon={busy ? <LoaderCircle size={16} className="us-spin" /> : current.icon}
           aria-pressed={voted === true}
           title={state === 'voted' ? t('card.voteRemoveHint') : undefined}
-          style={{ justifyContent: 'flex-start' }}
+          style={{ justifyContent: 'flex-start', textAlign: 'start', paddingBlock: 4 }}
         >
           {current.label}
           <span style={{ ...countChip, backgroundColor: current.chip }}>{formatCount(count)}</span>
@@ -266,7 +268,7 @@ function WorksSection(props: {
 }) {
   const { t } = useTranslation();
   return (
-    <section style={{ display: 'grid', gap: 8 }}>
+    <section className="us-appear" style={{ display: 'grid', gap: 8 }}>
       <div style={{ display: 'grid', gap: 4 }}>
         <h2 style={sectionTitleStyle}>{t('card.worksTitle')}</h2>
         <p style={hintStyle}>{t('card.worksHint')}</p>
@@ -331,12 +333,7 @@ function WorksSection(props: {
                     <button
                       type="button"
                       className="us-text-link"
-                      style={{
-                        // At the end of the dates, or under the name when a part has none.
-                        marginInlineStart: since !== null || checked !== null ? 'auto' : 0,
-                        fontSize: 'var(--us-text-xs)',
-                        lineHeight: '18px',
-                      }}
+                      style={{ fontSize: 'var(--us-text-xs)', lineHeight: '18px' }}
                       onClick={() => props.onTest(part.slug)}
                       onPointerEnter={() => void loadFunctionalities()}
                       aria-label={`${action} ${part.name}`}
@@ -387,7 +384,7 @@ function RecheckPrompt(props: { parts: ServiceFunctionality[]; onTest: (slugs: s
     props.parts.map((part) => part.name),
   );
   return (
-    <div className="us-callout us-callout-gold" role="note">
+    <div className="us-callout us-callout-gold us-appear" role="note">
       <RefreshCw size={16} aria-hidden="true" />
       <span style={{ display: 'grid', gap: 8, justifyItems: 'start' }}>
         <span>
@@ -421,14 +418,14 @@ const PROGRESS: ProgressStatus[] = [
   'declined',
 ];
 
-/** How far outreach to the company has gone, and the story so far (issue 47). */
+/** How far outreach to the company has gone, and the story so far. */
 function OutreachSection(props: { record: ServiceRecord }) {
   const { t } = useTranslation();
   const status = PROGRESS.find((value) => value === props.record.progressStatus);
   const summary = props.record.timelineSummary?.trim();
   if (status === undefined && (summary === undefined || summary === '')) return null;
   return (
-    <section style={{ display: 'grid', gap: 8 }}>
+    <section className="us-appear" style={{ display: 'grid', gap: 8 }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
         <h2 style={sectionTitleStyle}>{t('card.outreachTitle')}</h2>
         {status !== undefined && <span className="us-tag">{t(`card.progress.${status}` as const)}</span>}
@@ -444,7 +441,7 @@ function OutreachSection(props: { record: ServiceRecord }) {
   );
 }
 
-/** Where to ask the company about the block (issue 41). */
+/** Where to ask the company about the block. */
 function ContactRow(props: { name: string; record: ServiceRecord }) {
   const { t } = useTranslation();
   const page = webUrl(props.record.supportUrl);
@@ -452,7 +449,7 @@ function ContactRow(props: { name: string; record: ServiceRecord }) {
   const mail = email !== undefined && /^[^\s@]+@[^\s@]+$/.test(email) ? email : null;
   if (page === null && mail === null) return null;
   return (
-    <section style={{ display: 'grid', gap: 8 }}>
+    <section className="us-appear" style={{ display: 'grid', gap: 8 }}>
       <h2 style={sectionTitleStyle}>{t('card.contact', { name: props.name })}</h2>
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px 20px' }}>
         {page !== null && (
@@ -473,12 +470,12 @@ function ContactRow(props: { name: string; record: ServiceRecord }) {
 
 /**
  * Tests only count from a Syrian connection, so a tester abroad or on a VPN
- * hears it here, before writing a report, and is pointed at the vote.
+ * hears it here, before writing a report, and is told the vote still counts.
  */
 function AbroadNotice(props: { country: string; checking: boolean; recheck: () => void }) {
   const { t } = useTranslation();
   return (
-    <div className="us-callout us-callout-warning" role="status">
+    <div className="us-callout us-callout-warning us-appear" role="status">
       <WifiOff size={16} aria-hidden="true" />
       <span>
         <strong>{t('card.abroadTitle')} </strong>
@@ -496,7 +493,7 @@ function AlternativesSection(props: { service: CatalogService; alternatives: Cat
   const { t } = useTranslation();
   const siteLanguage = sitePathSegment(activeLanguage());
   return (
-    <section style={{ display: 'grid', gap: 12 }}>
+    <section className="us-appear" style={{ display: 'grid', gap: 12 }}>
       <div style={{ display: 'grid', gap: 4 }}>
         <h2 style={sectionTitleStyle}>{t('card.alternativesTitle')}</h2>
         <p style={hintStyle}>{t('card.alternativesHint', { name: serviceName(props.service) })}</p>
@@ -547,8 +544,10 @@ function ServiceView(props: {
   const offerAlternatives = status === 'blocked' && alternatives.length > 0;
   const needsRetesting = service.needsRetesting === true || record?.needsRetesting === true;
   const recheckParts = needsRetesting ? parts.filter((part) => needsRecheck(part) && !reported.has(part.slug)) : [];
-  // Nobody has checked core use, so a test is worth more than a vote, unless tests can't count from here.
-  const testFirst = status === 'unknown' && !abroad;
+  // Nobody has checked core use, so a test is worth more than a vote and its button comes first. The country
+  // arrives late, so it changes only how that button reads: moving it would put the vote under the pointer.
+  const untested = status === 'unknown';
+  const testFirst = untested && !abroad;
   const Back = directionOf(activeLanguage()) === 'rtl' ? ArrowRight : ArrowLeft;
 
   const reportButton = (
@@ -603,17 +602,17 @@ function ServiceView(props: {
         )}
       </div>
 
+      {untested && reportButton}
+      <VoteButton key={service.slug} service={service} />
+      {!untested && reportButton}
+
+      {/* Below the buttons, since both wait on an answer and would push them down as they arrive. */}
       {abroad && location.country !== null && (
         <AbroadNotice country={location.country} checking={location.checking} recheck={location.recheck} />
       )}
       {needsRetesting && !abroad && (details.status !== 'loading' || recheckParts.length > 0) && (
         <RecheckPrompt parts={recheckParts} onTest={(slugs) => props.onReport(slugs)} />
       )}
-
-      {testFirst && reportButton}
-      <VoteButton key={service.slug} service={service} />
-      {!testFirst && reportButton}
-
       {parts.length > 0 && (
         <WorksSection
           parts={parts}
@@ -640,7 +639,7 @@ function ServiceView(props: {
         }}
       >
         <button type="button" onClick={props.onCorrect} className="us-link">
-          <PenLine size={14} aria-hidden="true" /> {t('card.suggestCorrection')}
+          {t('card.suggestCorrection')}
         </button>
         <a
           href={`${SITE_BASE}${siteLanguage}/services/${encodeURIComponent(service.slug)}`}
@@ -808,9 +807,16 @@ const messageIcon: React.CSSProperties = {
   color: 'var(--us-accent-text)',
 };
 
-function MessageView(props: { icon: React.ReactNode; title: string; detail: string; action?: React.ReactNode }) {
+function MessageView(props: {
+  icon: React.ReactNode;
+  title: string;
+  detail: string;
+  action?: React.ReactNode;
+  /** Waits a moment before showing, for a state that is usually over at once. */
+  late?: boolean;
+}) {
   return (
-    <section className="us-animate-fade" style={cardStyle}>
+    <section className={props.late === true ? 'us-animate-late' : 'us-animate-fade'} style={cardStyle}>
       <div style={messageHead}>
         <span style={messageIcon}>{props.icon}</span>
         <div style={{ display: 'grid', gap: 4, minWidth: 0 }}>
@@ -865,7 +871,8 @@ export function PageCard(props: {
   if (state.status === 'loading') {
     return (
       <MessageView
-        icon={<RefreshCw size={20} aria-hidden="true" style={{ animation: 'spin 1s linear infinite' }} />}
+        late
+        icon={<RefreshCw size={20} aria-hidden="true" className="us-spin" />}
         title={t('card.loadingTitle')}
         detail={hostOf(props.pageUrl ?? '')}
       />

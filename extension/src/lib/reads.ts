@@ -78,7 +78,7 @@ const queues = createReadCache<CatalogService[]>({
 });
 
 /** How many services each "help check these" queue offers. */
-export const QUEUE_SIZE = 5;
+const QUEUE_SIZE = 5;
 
 /** A queue of services to test, kept or fetched. */
 export function loadQueue(queue: TestQueue): Promise<ApiResult<CatalogService[]>> {

@@ -55,7 +55,7 @@ export function ReportServiceForm(props: { url: string; pageTitle: string | null
   const [symptom, setSymptom] = useState<Symptom | null>(null);
   // Reviewers verify a new service by its screenshots, so a send without one asks once.
   const [askedEvidence, setAskedEvidence] = useState(false);
-  // Someone already sent this site and it is waiting for review (issue 48). Never blocks.
+  // Someone already sent this site and it is waiting for review. Never blocks.
   const [pending, setPending] = useState(false);
 
   useEffect(() => {

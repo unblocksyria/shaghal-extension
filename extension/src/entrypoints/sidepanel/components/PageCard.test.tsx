@@ -56,7 +56,7 @@ describe('the page card', () => {
     expect(await screen.findByRole('heading', { name: 'Netflix' }, { timeout: 3000 })).toBeDefined();
     expect(screen.getByText('Usable')).toBeDefined();
     expect(screen.getByRole('button', { name: 'Report what works' })).toBeDefined();
-    expect(screen.getByRole('button', { name: 'Suggest Correction' })).toBeDefined();
+    expect(screen.getByRole('button', { name: 'Suggest correction' })).toBeDefined();
     expect(screen.getByRole('link', { name: /View on Unblock Syria/ })).toHaveProperty(
       'href',
       `${SITE_BASE}/en/services/netflix`,
@@ -80,24 +80,11 @@ describe('the page card', () => {
     expect(screen.getByRole('heading', { name: 'Google' })).toBeDefined();
   });
 
-  it('tints a candidate row while it is hovered, and returns it when the pointer leaves', async () => {
-    fakeApi().on('POST', '/services/match', { data: matchMany }).install();
-
-    await openPanel('https://hover.example/');
-    const row = await screen.findByRole('button', { name: /Google/ }, { timeout: 3000 });
-    expect(row.style.backgroundColor).toBe('var(--us-card)');
-
-    fireEvent.mouseEnter(row);
-    expect(row.style.backgroundColor).toBe('var(--us-hover-tint)');
-    fireEvent.mouseLeave(row);
-    expect(row.style.backgroundColor).toBe('var(--us-card)');
-  });
-
   it('asks the API for nothing when nothing is tracked', async () => {
     const api = fakeApi().on('POST', '/services/match', { data: matchNone }).install();
 
     await openPanel('https://untracked.example/');
-    await screen.findByRole('button', { name: 'Report a Service' }, { timeout: 3000 });
+    await screen.findByRole('button', { name: 'Report a service' }, { timeout: 3000 });
     expect(api.callsTo('POST', '/services/match')).toHaveLength(1);
   });
 
@@ -212,7 +199,7 @@ describe('what the card says about the service', () => {
     const rows = await screen.findAllByRole('button', { name: /Netflix/ }, { timeout: 3000 });
     expect(rows).toHaveLength(1);
     expect(screen.getByText('Usable')).toBeDefined();
-    expect(screen.getByRole('button', { name: 'Report a Service' })).toBeDefined();
+    expect(screen.getByRole('button', { name: 'Report a service' })).toBeDefined();
 
     const sent = searchesIn(api);
     expect(sent).toHaveLength(1);
@@ -294,7 +281,7 @@ describe('what the card says about the service', () => {
     const field = await screen.findByRole('searchbox', { name: 'Search for a service' }, { timeout: 3000 });
     await user.type(field, 'nothing-here');
     await screen.findByText('Nothing found. If it really is a new service, report it below.', {}, { timeout: 3000 });
-    expect(screen.getByRole('button', { name: 'Report a Service' })).toBeDefined();
+    expect(screen.getByRole('button', { name: 'Report a service' })).toBeDefined();
     expect(screen.queryByRole('button', { name: /Netflix/ })).toBeNull();
   });
 
@@ -310,7 +297,7 @@ describe('what the card says about the service', () => {
     await user.type(field, 'netf');
     await screen.findByText('The search could not finish. Try again.', {}, { timeout: 3000 });
     expect(screen.getByText('The search could not finish. Try again.').closest('[aria-live]')).not.toBeNull();
-    expect(screen.getByRole('button', { name: 'Report a Service' })).toBeDefined();
+    expect(screen.getByRole('button', { name: 'Report a service' })).toBeDefined();
     expect(screen.queryByRole('button', { name: /Netflix/ })).toBeNull();
   });
 

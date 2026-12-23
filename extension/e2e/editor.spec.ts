@@ -208,12 +208,12 @@ test('keeps to one editor, and sends nothing while a screenshot is open in it', 
   // A double click on the thumbnail opens no second window.
   const pages = context.pages().length;
   await panel.getByRole('button', { name: 'Edit evidence #1' }).dblclick();
-  await expect(panel.getByRole('button', { name: 'Add another screenshot' })).toBeDisabled();
+  await expect(panel.getByRole('button', { name: 'Add another' })).toBeDisabled();
   await panel.waitForTimeout(500);
   expect(context.pages()).toHaveLength(pages);
 
   await Promise.all([editor.waitForEvent('close'), editor.getByRole('button', { name: 'Cancel' }).click()]);
-  await expect(panel.getByRole('button', { name: 'Add another screenshot' })).toBeEnabled();
+  await expect(panel.getByRole('button', { name: 'Add another' })).toBeEnabled();
 });
 
 test('closes an editor with unsaved edits when the panel lets it go, and forgets it', async ({

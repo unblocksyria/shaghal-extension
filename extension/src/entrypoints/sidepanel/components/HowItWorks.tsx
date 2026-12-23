@@ -49,7 +49,7 @@ export function HowItWorks() {
         ))}
       </ol>
 
-      <p className="us-callout" style={{ margin: 0 }}>
+      <p className="us-callout">
         <ShieldCheck size={16} aria-hidden="true" />
         <span style={{ color: 'var(--us-text-muted)' }}>{t('howItWorks.callout')}</span>
       </p>

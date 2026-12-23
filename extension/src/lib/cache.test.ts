@@ -143,6 +143,19 @@ describe('restoring kept answers', () => {
     expect(cache.peek('c')).toBeUndefined();
   });
 
+  it('starts empty and still answers when session storage fails', async () => {
+    vi.stubGlobal('chrome', fakeBrowser);
+    vi.spyOn(fakeBrowser.storage.session, 'get').mockRejectedValue(new Error('storage is gone'));
+    const set = vi.spyOn(fakeBrowser.storage.session, 'set').mockRejectedValue(new Error('storage is full'));
+    const cache = createReadCache<string>({ storageKey: 'broken', freshMs: 1000, keepMs: 5000, limit: 5 });
+
+    // The panel waits on this before its first render, so it must never reject.
+    await expect(hydrateReadCaches()).resolves.toBeUndefined();
+    expect(await cache.load('netflix', () => Promise.resolve(ok('record')))).toEqual(ok('record'));
+    await vi.waitFor(() => expect(set).toHaveBeenCalled());
+    expect(cache.peek('netflix')).toEqual({ value: 'record', fresh: true });
+  });
+
   it('starts empty without a browser to restore from', async () => {
     vi.stubGlobal('chrome', undefined);
     await expect(hydrateReadCaches()).resolves.toBeUndefined();

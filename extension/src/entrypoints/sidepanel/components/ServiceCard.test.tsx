@@ -103,10 +103,33 @@ describe('pointing the tester at the gaps', () => {
     // Upgrade was checked after the change, so it needs nothing.
     expect(screen.queryByRole('button', { name: 'Still fails? Upgrade' })).toBeNull();
 
-    await user.click(within(prompt).getByRole('button', { name: 'Check them now' }));
+    await user.click(within(prompt).getByRole('button', { name: 'Check now' }));
     await screen.findByRole('heading', { name: 'Report what works' });
     expect(screen.getByRole('button', { name: 'Payment', pressed: true })).toBeDefined();
     expect(screen.getByText('On record: Fails, checked 10 Feb, 2026')).toBeDefined();
+  });
+
+  it('stops asking for a recheck this browser has already sent, but still says one is due', async () => {
+    fakeApi()
+      .on('POST', '/services/match', { data: matched({ needsRetesting: true }) })
+      .on('GET', '/services/netflix', {
+        data: record([part('payment', 'Payment', 'failing', '2026-02-10T09:00:00.000Z')], { needsRetesting: true }),
+      })
+      .install();
+
+    await openPanel('https://rechecked.example/');
+    const prompt = await screen.findByRole('note', {}, { timeout: 3000 });
+    expect(within(prompt).getByRole('button', { name: 'Check now' })).toBeDefined();
+
+    await recordSent({
+      kind: 'report',
+      serviceSlug: 'netflix',
+      serviceName: 'Netflix',
+      parts: [{ slug: 'payment', name: 'Payment', level: 'failing' }],
+    });
+    await waitFor(() => expect(screen.queryByRole('button', { name: 'Check now' })).toBeNull());
+    expect(screen.getByRole('note').textContent).toContain('Part of this record was checked before');
+    expect(screen.queryByRole('button', { name: 'Still fails? Payment' })).toBeNull();
   });
 
   it('marks a part this browser reported recently instead of asking for it again', async () => {
@@ -267,7 +290,7 @@ describe('what the record adds to a blocked card', () => {
 });
 
 describe('a tester outside Syria', () => {
-  it('hears on the card that tests only count from Syria, and is led to the vote', async () => {
+  it('hears on the card that tests only count from Syria, and is not asked to test', async () => {
     fakeApi()
       .on('GET', '/cdn-cgi/trace', { text: 'loc=DE\n' })
       .on('POST', '/services/match', { data: matched({ availability: 'unknown' }) })
@@ -275,11 +298,12 @@ describe('a tester outside Syria', () => {
 
     await openPanel('https://abroad.example/');
     const notice = await screen.findByText(/Tests only count from a Syrian connection/, {}, { timeout: 3000 });
-    expect(notice.closest('[role="status"]')?.textContent).toContain('Germany');
-    // Without a test that can count, the vote comes first again.
-    const vote = screen.getByRole('button', { name: /I need this/ });
-    const report = screen.getByRole('button', { name: 'Report what works' });
-    expect(vote.compareDocumentPosition(report) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    const said = notice.closest('[role="status"]')?.textContent;
+    expect(said).toContain('Germany');
+    expect(said).toContain('Your vote still counts');
+    // A report is still possible, but the card stops asking for a test.
+    expect(screen.getByRole('button', { name: 'Report what works' })).toBeDefined();
+    expect(screen.queryByRole('button', { name: 'Test it from Syria' })).toBeNull();
   });
 });
 

@@ -114,7 +114,7 @@ function manifestVersion(): string | undefined {
   }
 }
 
-/** The version, the shortcut and where to report a bug (issue 40). */
+/** The version, the shortcut and where to report a bug. */
 function AboutSection() {
   const { t } = useTranslation();
   const version = manifestVersion();

@@ -351,7 +351,7 @@ describe('language', () => {
     fakeBrowser.tabs.captureVisibleTab = () => Promise.resolve('data:image/jpeg;base64,aGVsbG8=');
 
     await openPanel('https://draft.example/');
-    await user.click(await screen.findByRole('button', { name: 'Report a Service' }, { timeout: 3000 }));
+    await user.click(await screen.findByRole('button', { name: 'Report a service' }, { timeout: 3000 }));
     await user.type(screen.getByRole('textbox', { name: 'Service name' }), 'Kept Service');
     await user.click(screen.getByRole('button', { name: 'Add screenshot' }));
     await screen.findByAltText('Evidence #1');
@@ -423,7 +423,7 @@ describe('language', () => {
       .install();
 
     await openPanel('https://labels.example/');
-    await user.click(await screen.findByRole('button', { name: 'Suggest Correction' }, { timeout: 3000 }));
+    await user.click(await screen.findByRole('button', { name: 'Suggest correction' }, { timeout: 3000 }));
     await user.click(screen.getByRole('checkbox', { name: 'Categories' }));
     // The picker opens with the two recorded categories already ticked.
     await user.click(screen.getByRole('button', { name: /Select correct categories|\d+ selected/ }));
@@ -585,7 +585,7 @@ describe('language', () => {
       .install();
 
     await openPanel('https://refetch.example/');
-    await user.click(await screen.findByRole('button', { name: 'Suggest Correction' }, { timeout: 3000 }));
+    await user.click(await screen.findByRole('button', { name: 'Suggest correction' }, { timeout: 3000 }));
     await user.click(screen.getByRole('checkbox', { name: 'Categories' }));
     await screen.findByRole('button', { name: /2 selected: Streaming, Entertainment/ });
 

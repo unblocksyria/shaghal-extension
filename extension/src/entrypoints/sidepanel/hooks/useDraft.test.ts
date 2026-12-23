@@ -168,6 +168,35 @@ describe('useDraft', () => {
     expect(await chrome.storage.session.get(null)).toEqual({});
   });
 
+  it('never stores the screenshots of a draft discarded while they were being read', async () => {
+    let finishReading = () => {};
+    const blob = new Blob(['private']);
+    const read = vi.spyOn(blob, 'arrayBuffer').mockReturnValue(
+      new Promise((resolve) => {
+        finishReading = () => resolve(new TextEncoder().encode('private').buffer);
+      }),
+    );
+    const shots: DraftShotGroup[] = [
+      { partSlug: null, items: [{ id: '1000-capture', blob, previewUrl: 'blob:capture', filename: 'evidence.jpg' }] },
+    ];
+    const set = vi.spyOn(chrome.storage.session, 'set');
+    const { view } = renderDraft({ note: '' });
+    await settle(20);
+    touch(view);
+    view.rerender({ fields: { note: 'Typed.' }, shots });
+    await settle(700);
+    expect(read).toHaveBeenCalledTimes(1);
+
+    act(() => {
+      view.result.current.clear();
+    });
+    finishReading();
+    await settle(20);
+
+    expect(set).not.toHaveBeenCalled();
+    expect(await chrome.storage.session.get(null)).toEqual({});
+  });
+
   it('writes when the tester empties a restored draft back to how the form opened', async () => {
     await chrome.storage.session.set({ [KEY]: record('Saved.') });
 

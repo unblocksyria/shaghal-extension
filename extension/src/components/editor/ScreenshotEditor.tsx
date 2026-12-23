@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { LoaderCircle, Redo2, RotateCcw, Trash2, Undo2 } from 'lucide-react';
+import { ChevronDown, LoaderCircle, Redo2, RotateCcw, Trash2, Undo2 } from 'lucide-react';
 import { bakeEdits, openEditableImage, type EditableImage } from '../../lib/imageBake';
 import {
   HANDLES,
@@ -101,8 +101,8 @@ export function ScreenshotEditor(props: {
               t('editor.openFailed', { error: failed })
             ) : (
               <>
-                <LoaderCircle size={22} style={{ animation: 'spin 1s linear infinite' }} aria-hidden />
-                <span className="us-editor-visually-hidden">{t('editor.opening')}</span>
+                <LoaderCircle size={22} className="us-spin" aria-hidden />
+                <span className="us-visually-hidden">{t('editor.opening')}</span>
               </>
             )}
           </div>
@@ -513,7 +513,7 @@ function Workspace(props: {
           </button>
         </div>
         <button type="button" className="us-editor-save" onClick={() => void save()} disabled={saving || leaving}>
-          {saving && <LoaderCircle size={14} style={{ animation: 'spin 1s linear infinite' }} aria-hidden />}
+          {saving && <LoaderCircle size={14} className="us-spin" aria-hidden />}
           {saving ? t('editor.saving') : t('editor.save')}
         </button>
       </div>
@@ -571,12 +571,16 @@ function Workspace(props: {
       </div>
 
       <div className="us-editor-footer" inert={confirming}>
-        <details style={{ marginBottom: 8 }}>
-          <summary>{t('editor.precise')}</summary>
+        <details className="us-disclosure">
+          <summary>
+            {t('editor.precise')}
+            <ChevronDown size={12} aria-hidden="true" />
+          </summary>
           <fieldset disabled={saving || leaving} style={{ border: 0, padding: '8px 0', margin: 0 }}>
-            <label style={{ display: 'grid', gap: 4 }}>
+            <label style={{ display: 'grid', gap: 4, fontSize: 'var(--us-text-xs)' }}>
               {t('editor.region')}
               <select
+                className="us-field us-field-sm"
                 value={selected?.id ?? 'crop'}
                 onChange={(event) => setSelectedId(event.target.value === 'crop' ? null : event.target.value)}
               >
@@ -588,7 +592,7 @@ function Workspace(props: {
                 ))}
               </select>
             </label>
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 6, marginTop: 8 }}>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 8, marginTop: 8 }}>
               {(['x', 'y', 'width', 'height'] as const).map((field) => {
                 const rect = selected ?? edits.crop;
                 const max =
@@ -605,6 +609,7 @@ function Workspace(props: {
                     {t(`editor.${({ x: 'left', y: 'top', width: 'width', height: 'height' } as const)[field]}`)}
                     <input
                       type="number"
+                      className="us-field us-field-sm"
                       min={min}
                       max={max}
                       step={1}
@@ -683,7 +688,7 @@ function Workspace(props: {
                 apply({ ...history.present, crop: full });
               }}
             >
-              <RotateCcw size={15} /> {t('editor.resetCrop')}
+              <RotateCcw size={14} /> {t('editor.resetCrop')}
             </button>
           )}
         </div>
@@ -835,7 +840,7 @@ function BoxHandles(props: { id: string; box: Box; canvasTop: number; moving: bo
           onClick={props.onDelete}
           style={{ left: box.left + box.width / 2, top: above ? box.top - 40 : box.top + box.height + 8 }}
         >
-          <Trash2 size={15} />
+          <Trash2 size={16} />
         </button>
       )}
     </>

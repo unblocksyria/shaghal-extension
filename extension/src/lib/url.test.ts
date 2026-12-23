@@ -55,11 +55,24 @@ describe('isOwnSite', () => {
 });
 
 describe('lookup privacy', () => {
-  it('keeps detailed matching but removes credentials and fragments', () => {
-    expect(matchUrl('https://alice:secret@play.google.com/store/apps/details?id=app.name#token=private')).toBe(
-      'https://play.google.com/store/apps/details',
+  it('removes credentials, the query and the fragment', () => {
+    expect(matchUrl('https://alice:secret@example.com/reset?token=private&email=a@b.co#step=2')).toBe(
+      'https://example.com/reset',
     );
   });
+  it('keeps only the app ID on a Google Play app page, since every app shares its path', () => {
+    expect(
+      matchUrl('https://play.google.com/store/apps/details?hl=ar&id=com.niksoftware.snapseed&referrer=private#x'),
+    ).toBe('https://play.google.com/store/apps/details?id=com.niksoftware.snapseed');
+  });
+  it.each([
+    ['https://play.google.com/store/search?q=private&id=1', 'https://play.google.com/store/search'],
+    ['https://play.google.com/store/apps/details?hl=ar', 'https://play.google.com/store/apps/details'],
+    [
+      'https://play.google.com.example.org/store/apps/details?id=a',
+      'https://play.google.com.example.org/store/apps/details',
+    ],
+  ])('keeps no query on any other page: %s', (url, sent) => expect(matchUrl(url)).toBe(sent));
   it.each([
     'http://localhost:8787/secret',
     'http://127.0.0.1/',

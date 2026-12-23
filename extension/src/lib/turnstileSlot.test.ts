@@ -193,6 +193,24 @@ describe('a token fetched ahead', () => {
     expect(await result).toEqual({ ok: true, token: 'second try' });
   });
 
+  it('gives up on a click nobody came for, and the next request starts afresh', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    cleanups.push(() => vi.useRealTimers());
+    slot();
+    prefetchTurnstileToken('vote');
+    const { frame, send } = framePage();
+    send({ status: 'interactive' });
+    // Kept for as long as a token would last, four minutes, and no longer.
+    vi.advanceTimersByTime(4 * 60_000 - 1);
+    expect(frame.isConnected).toBe(true);
+    vi.advanceTimersByTime(1);
+    expect(frame.isConnected).toBe(false);
+
+    const result = turnstileToken('vote');
+    framePage().send({ status: 'solved', token: 'fresh' });
+    expect(await result).toEqual({ ok: true, token: 'fresh' });
+  });
+
   it('is fetched once however often the pointer passes', () => {
     slot();
     prefetchTurnstileToken('vote');

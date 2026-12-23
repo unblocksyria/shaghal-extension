@@ -21,8 +21,8 @@ async function openCorrection(user: UserEvent, pageUrl: string): Promise<FakeApi
     .on('POST', '/corrections', { status: 201, json: { id: 'receipt' } })
     .install();
   await openPanel(pageUrl);
-  await user.click(await screen.findByRole('button', { name: 'Suggest Correction' }, { timeout: 3000 }));
-  await screen.findByRole('heading', { name: 'Suggest Correction' });
+  await user.click(await screen.findByRole('button', { name: 'Suggest correction' }, { timeout: 3000 }));
+  await screen.findByRole('heading', { name: 'Suggest correction' });
   return api;
 }
 
@@ -33,9 +33,9 @@ describe('the correction form', () => {
 
     await user.click(screen.getByRole('checkbox', { name: 'Website URL' }));
     await user.type(screen.getByRole('textbox', { name: 'Website URL' }), 'https://stream.example');
-    await pressSend(user, 'Submit Correction');
+    await pressSend(user, 'Submit correction');
 
-    await screen.findByRole('heading', { name: 'Correction Submitted' });
+    await screen.findByRole('heading', { name: 'Correction submitted' });
     const sent = api.callsTo('POST', '/corrections');
     expect(sent).toHaveLength(1);
     expect(sent.at(0)?.url).toBe(`${API_BASE}/corrections`);
@@ -57,8 +57,8 @@ describe('the correction form', () => {
     await user.click(screen.getByRole('button', { name: /Select correct categories|\d+ selected/ }));
     await user.click(screen.getByRole('checkbox', { name: 'Social' }));
 
-    await pressSend(user, 'Submit Correction');
-    await screen.findByRole('heading', { name: 'Correction Submitted' });
+    await pressSend(user, 'Submit correction');
+    await screen.findByRole('heading', { name: 'Correction submitted' });
 
     const sent = api.callsTo('POST', '/corrections');
     expect(sent.at(0)?.json).toEqual({
@@ -79,7 +79,7 @@ describe('the correction form', () => {
     const user = userEvent.setup();
     const api = await openCorrection(user, 'https://fourth.example/page');
 
-    const submit = screen.getByRole<HTMLButtonElement>('button', { name: 'Submit Correction' });
+    const submit = screen.getByRole<HTMLButtonElement>('button', { name: 'Submit correction' });
     expect(submit.getAttribute('aria-disabled')).toBe('true');
     expect(screen.getByText('Choose what needs to be corrected.')).toBeDefined();
 
@@ -119,15 +119,15 @@ describe('what each field shows', () => {
     expect(screen.getByText('Streaming video service.')).toBeDefined();
     expect(screen.getByPlaceholderText('Enter the correct description...')).toBeDefined();
 
-    await user.click(screen.getByRole('checkbox', { name: 'Support Email' }));
+    await user.click(screen.getByRole('checkbox', { name: 'Support email' }));
     expect(screen.getByText('Nothing recorded yet.')).toBeDefined();
-    expect(screen.getByRole('textbox', { name: 'Support Email' })).toHaveProperty('type', 'email');
+    expect(screen.getByRole('textbox', { name: 'Support email' })).toHaveProperty('type', 'email');
 
     await user.click(screen.getByRole('checkbox', { name: 'Support URL' }));
     expect(screen.getAllByText('Nothing recorded yet.')).toHaveLength(2);
 
     // Other information has nothing to compare against, so no recorded line.
-    await user.click(screen.getByRole('checkbox', { name: 'Other Information' }));
+    await user.click(screen.getByRole('checkbox', { name: 'Other information' }));
     expect(screen.getAllByText('Currently recorded as:')).toHaveLength(3);
     expect(screen.getByPlaceholderText('Describe what needs to be corrected...')).toBeDefined();
   });
@@ -143,8 +143,8 @@ describe('what each field shows', () => {
     await user.click(screen.getByRole('checkbox', { name: 'Description' }));
     expect(screen.queryByRole('textbox', { name: 'Description' })).toBeNull();
 
-    await pressSend(user, 'Submit Correction');
-    await screen.findByRole('heading', { name: 'Correction Submitted' });
+    await pressSend(user, 'Submit correction');
+    await screen.findByRole('heading', { name: 'Correction submitted' });
     expect(api.callsTo('POST', '/corrections').at(0)?.json).toMatchObject({
       changes: [{ correctionType: 'url', proposedValue: 'https://stream.example' }],
     });
@@ -161,7 +161,7 @@ describe('the category limits', () => {
     await user.click(screen.getByRole('checkbox', { name: 'Streaming' }));
     await user.click(screen.getByRole('checkbox', { name: 'Entertainment' }));
 
-    const submit = screen.getByRole<HTMLButtonElement>('button', { name: 'Submit Correction' });
+    const submit = screen.getByRole<HTMLButtonElement>('button', { name: 'Submit correction' });
     expect(submit.getAttribute('aria-disabled')).toBe('true');
     expect(screen.getByText('Choose at least one category.')).toBeDefined();
     await user.click(submit);
@@ -177,14 +177,14 @@ describe('the category limits', () => {
       .on('GET', '/categories', { data: many })
       .install();
     await openPanel('https://eleven.example/page');
-    await user.click(await screen.findByRole('button', { name: 'Suggest Correction' }, { timeout: 3000 }));
-    await screen.findByRole('heading', { name: 'Suggest Correction' });
+    await user.click(await screen.findByRole('button', { name: 'Suggest correction' }, { timeout: 3000 }));
+    await screen.findByRole('heading', { name: 'Suggest correction' });
 
     await user.click(screen.getByRole('checkbox', { name: 'Categories' }));
     await user.click(screen.getByRole('button', { name: 'Select correct categories...' }));
     for (const category of many) await user.click(await screen.findByRole('checkbox', { name: category.name }));
 
-    const submit = screen.getByRole<HTMLButtonElement>('button', { name: 'Submit Correction' });
+    const submit = screen.getByRole<HTMLButtonElement>('button', { name: 'Submit correction' });
     expect(screen.getByText('A service can have at most 10 categories.')).toBeDefined();
     expect(submit.getAttribute('aria-disabled')).toBe('true');
 
@@ -213,7 +213,7 @@ describe('what stops a correction', () => {
     await user.type(screen.getByRole('textbox', { name: 'Website URL' }), 'https://stream.example');
     await user.type(screen.getByRole('textbox', { name: 'Your email' }), 'not-an-email');
 
-    await pressSend(user, 'Submit Correction');
+    await pressSend(user, 'Submit correction');
     expect((await screen.findByRole('alert')).textContent).toBe('Enter a valid email address, or leave it blank.');
     expect(api.callsTo('POST', '/corrections')).toHaveLength(0);
   });
@@ -229,10 +229,10 @@ describe('what stops a correction', () => {
     await screen.findByAltText('Evidence #1');
     await closeEditorWindows();
 
-    await pressSend(user, 'Submit Correction');
+    await pressSend(user, 'Submit correction');
     expect((await screen.findByRole('alert')).textContent).toBe('A screenshot could not be uploaded: Upload refused');
     expect(
-      screen.getByRole<HTMLButtonElement>('button', { name: 'Submit Correction' }).getAttribute('aria-disabled'),
+      screen.getByRole<HTMLButtonElement>('button', { name: 'Submit correction' }).getAttribute('aria-disabled'),
     ).toBe('false');
     expect(api.callsTo('POST', '/corrections')).toHaveLength(0);
   });
@@ -244,7 +244,7 @@ describe('what stops a correction', () => {
     await user.click(screen.getByRole('checkbox', { name: 'Website URL' }));
     await user.type(screen.getByRole('textbox', { name: 'Website URL' }), 'https://stream.example');
 
-    await pressSend(user, 'Submit Correction');
+    await pressSend(user, 'Submit correction');
     expect((await screen.findByRole('alert')).textContent).toBe(
       'This shared network is busy. Try again in 1 minute. Keep this panel open to preserve your draft.',
     );
@@ -271,14 +271,14 @@ describe('keeping the correction across a closed panel', () => {
 
     cleanup();
     render(<SidePanelApp />);
-    await user.click(await screen.findByRole('button', { name: 'Suggest Correction' }));
-    await screen.findByRole('heading', { name: 'Suggest Correction' });
+    await user.click(await screen.findByRole('button', { name: 'Suggest correction' }));
+    await screen.findByRole('heading', { name: 'Suggest correction' });
 
     expect(screen.getByRole('checkbox', { name: 'Website URL' }).getAttribute('aria-checked')).toBe('true');
     expect(screen.getByRole('textbox', { name: 'Website URL' })).toHaveProperty('value', 'https://stream.example');
 
-    await pressSend(user, 'Submit Correction');
-    await screen.findByRole('heading', { name: 'Correction Submitted' });
+    await pressSend(user, 'Submit correction');
+    await screen.findByRole('heading', { name: 'Correction submitted' });
     expect(api.callsTo('POST', '/corrections')).toHaveLength(1);
     expect(await storedCorrection()).toBeUndefined();
   });
@@ -298,8 +298,8 @@ describe('keeping the correction across a closed panel', () => {
 
     cleanup();
     await openPanel('https://shots.example/page', { keepSession: true });
-    await user.click(await screen.findByRole('button', { name: 'Suggest Correction' }));
-    await screen.findByRole('heading', { name: 'Suggest Correction' });
+    await user.click(await screen.findByRole('button', { name: 'Suggest correction' }));
+    await screen.findByRole('heading', { name: 'Suggest correction' });
 
     expect(await screen.findByAltText('Evidence #1')).toBeDefined();
     expect(screen.getByRole('textbox', { name: 'Website URL' })).toHaveProperty('value', 'https://stream.example');
@@ -326,8 +326,8 @@ describe('keeping the correction across a closed panel', () => {
 
     cleanup();
     await openPanel('https://old-record.example/page', { keepSession: true });
-    await user.click(await screen.findByRole('button', { name: 'Suggest Correction' }));
-    await screen.findByRole('heading', { name: 'Suggest Correction' });
+    await user.click(await screen.findByRole('button', { name: 'Suggest correction' }));
+    await screen.findByRole('heading', { name: 'Suggest correction' });
 
     expect(screen.getByRole('checkbox', { name: 'Website URL' }).getAttribute('aria-checked')).toBe('true');
     expect(screen.getByRole('textbox', { name: 'Website URL' })).toHaveProperty('value', 'https://stream.example');
@@ -343,12 +343,12 @@ describe('what a correction needs', () => {
     const api = await openCorrection(user, 'https://unproven.example/');
     await user.click(screen.getByRole('checkbox', { name: 'Website URL' }));
     await user.type(screen.getByRole('textbox', { name: 'Website URL' }), 'https://netflix.example');
-    await user.click(screen.getByRole('button', { name: 'Submit Correction' }));
+    await user.click(screen.getByRole('button', { name: 'Submit correction' }));
 
     expect(screen.getByRole('alert').textContent).toContain('Corrections without a screenshot are usually turned down');
     expect(api.callsTo('POST', '/corrections')).toHaveLength(0);
     await user.click(screen.getByRole('button', { name: 'Send anyway' }));
-    await screen.findByRole('heading', { name: 'Correction Submitted' });
+    await screen.findByRole('heading', { name: 'Correction submitted' });
   });
 
   it('sends a test result to the report instead', async () => {

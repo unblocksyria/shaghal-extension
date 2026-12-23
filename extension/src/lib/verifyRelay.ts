@@ -5,7 +5,7 @@ import { VERIFY_BASE } from './config';
  * page's messages by postMessage, which needs a fixed extension origin the
  * page can name; a Firefox add-on has a random origin per install, so the page
  * dispatches each message as a DOM event instead, and the add-on's content
- * script hands it on (platform, apps/verify/src/index.ts).
+ * script hands it on.
  */
 
 /** The page path, under VERIFY_BASE. */
@@ -31,8 +31,8 @@ export function isRelayMessage(value: unknown): value is RelayMessage {
 
 /**
  * The match pattern for the content script: the page on the build's
- * verification host. Match patterns carry no port, so a local host matches
- * whichever port the Worker serves on.
+ * verification host. Match patterns carry no port, so a local host matches on
+ * any port.
  */
 export function verifyPageMatch(): string {
   const base = new URL(VERIFY_BASE);

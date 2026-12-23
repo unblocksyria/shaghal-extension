@@ -94,7 +94,7 @@ async function openForm(user: UserEvent, pageUrl = 'https://edits.example/accoun
     .on('POST', '/submissions', { status: 201, json: { id: 'receipt' } })
     .install();
   await openPanel(pageUrl);
-  await user.click(await screen.findByRole('button', { name: 'Report a Service' }, { timeout: 3000 }));
+  await user.click(await screen.findByRole('button', { name: 'Report a service' }, { timeout: 3000 }));
   await user.type(screen.getByRole('textbox', { name: 'Service name' }), 'Blocked Service');
   return api;
 }
@@ -113,7 +113,7 @@ async function withScreenshot(user: UserEvent): Promise<FakeApi> {
 
 /** Submits the form and returns the uploaded screenshot's contents. */
 async function sentScreenshot(user: UserEvent, api: FakeApi): Promise<string> {
-  await pressSend(user, 'Submit Report');
+  await pressSend(user, 'Submit report');
   await screen.findByRole('heading', { name: 'Report received' });
   const form = api.callsTo('POST', '/uploads/evidence')[0]?.body as FormData;
   return (form.get('file') as Blob).text();
@@ -135,12 +135,12 @@ describe('editing a screenshot from a form', () => {
     await screen.findByText(IDLE_HINT);
     expect(screen.queryByText('Editing…')).toBeNull();
 
-    await user.click(screen.getByRole('button', { name: 'Add another screenshot' }));
+    await user.click(screen.getByRole('button', { name: 'Add another' }));
     expect(windows.requests[1]?.label).toBe('evidence #2');
     windows.answers[1]?.(undefined);
     await screen.findByText(IDLE_HINT);
 
-    await pressSend(user, 'Submit Report');
+    await pressSend(user, 'Submit report');
     await screen.findByRole('heading', { name: 'Report received' });
     const files = await Promise.all(
       api.callsTo('POST', '/uploads/evidence').map((call) => ((call.body as FormData).get('file') as Blob).text()),
@@ -241,7 +241,7 @@ describe('editing a screenshot from a form', () => {
 
     await user.click(screen.getByRole('button', { name: 'Add screenshot' }));
     await screen.findByText('Editing evidence #1 in its own window.');
-    await pressSend(user, 'Submit Report');
+    await pressSend(user, 'Submit report');
     expect((await screen.findByRole('alert')).textContent).toBe(
       'Save or cancel the screenshot open in the editor first.',
     );
@@ -257,10 +257,10 @@ describe('editing a screenshot from a form', () => {
   it('keeps to one editor: another screenshot brings the open one to the front', async () => {
     const user = userEvent.setup();
     await withScreenshot(user);
-    await user.click(screen.getByRole('button', { name: 'Add another screenshot' }));
+    await user.click(screen.getByRole('button', { name: 'Add another' }));
     await screen.findByText('Editing evidence #2 in its own window.');
 
-    expect(screen.getByRole<HTMLButtonElement>('button', { name: 'Add another screenshot' }).disabled).toBe(true);
+    expect(screen.getByRole<HTMLButtonElement>('button', { name: 'Add another' }).disabled).toBe(true);
     await user.click(screen.getByRole('button', { name: 'Edit evidence #1' }));
     expect(windows.requests).toHaveLength(1);
     expect(windows.focused).toBe(1);
@@ -273,12 +273,12 @@ describe('editing a screenshot from a form', () => {
     // The upload never answers, so the form stays mid-send.
     api.hold('POST', '/uploads/evidence');
 
-    await pressSend(user, 'Submit Report');
+    await pressSend(user, 'Submit report');
     await screen.findByRole('button', { name: 'Submitting…' });
     expect(screen.queryByRole('button', { name: 'Edit evidence #1' })).toBeNull();
     expect(screen.queryByRole('button', { name: 'Remove evidence #1' })).toBeNull();
     expect(screen.getByAltText('Evidence #1')).toBeDefined();
-    expect(screen.getByRole<HTMLButtonElement>('button', { name: 'Add another screenshot' }).disabled).toBe(true);
+    expect(screen.getByRole<HTMLButtonElement>('button', { name: 'Add another' }).disabled).toBe(true);
   });
 
   it('closes its editor window when the form is left', async () => {
@@ -340,7 +340,7 @@ describe('capture and submission races', () => {
         release = resolve;
       });
     await user.click(screen.getByRole('button', { name: 'Add screenshot' }));
-    await pressSend(user, 'Submit Report');
+    await pressSend(user, 'Submit report');
     expect((await screen.findByRole('alert')).textContent).toContain('Finish capturing');
     expect(api.callsTo('POST', '/submissions')).toHaveLength(0);
     const [tab] = await fakeBrowser.tabs.query({ active: true, currentWindow: true });
@@ -358,7 +358,7 @@ describe('capture and submission races', () => {
     await user.click(screen.getByRole('button', { name: 'Add screenshot' }));
     await screen.findByRole('dialog', { name: 'Edit evidence #1' });
     // jsdom does not enforce showModal's inert background. This exercises the guard itself.
-    await pressSend(user, 'Submit Report');
+    await pressSend(user, 'Submit report');
     expect((await screen.findByRole('alert')).textContent).toContain('Finish capturing or editing');
     expect(api.callsTo('POST', '/uploads/evidence')).toHaveLength(0);
     expect(api.callsTo('POST', '/submissions')).toHaveLength(0);
@@ -376,7 +376,7 @@ describe('the editor inside the panel', () => {
     await user.click(screen.getByRole('button', { name: 'Cancel' }));
     expect(screen.queryByRole('dialog')).toBeNull();
     expect(screen.getByAltText('Evidence #1')).toBeDefined();
-    expect(screen.getByRole<HTMLButtonElement>('button', { name: 'Add another screenshot' }).disabled).toBe(false);
+    expect(screen.getByRole<HTMLButtonElement>('button', { name: 'Add another' }).disabled).toBe(false);
 
     expect(await sentScreenshot(user, api)).toBe('hello');
   });
@@ -405,5 +405,5 @@ it('brings the other editor to the front when two forms reach for it at once', a
   expect(windows.requests).toHaveLength(0);
   expect(screen.queryByText(/Editing evidence/)).toBeNull();
   expect(screen.getByText(IDLE_HINT)).toBeDefined();
-  expect(screen.getByRole<HTMLButtonElement>('button', { name: 'Add another screenshot' }).disabled).toBe(false);
+  expect(screen.getByRole<HTMLButtonElement>('button', { name: 'Add another' }).disabled).toBe(false);
 });

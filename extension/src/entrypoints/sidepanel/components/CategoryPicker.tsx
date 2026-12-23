@@ -70,15 +70,8 @@ export function CategoryPicker(props: {
         aria-expanded={open}
         aria-controls={listId}
         onClick={() => setOpen((current) => !current)}
+        className="us-field"
         style={{
-          width: '100%',
-          minHeight: 44,
-          backgroundColor: 'var(--us-input-bg)',
-          border: '1px solid var(--us-border)',
-          borderRadius: 'var(--us-radius-control)',
-          padding: '0 12px',
-          color: 'var(--us-text-primary)',
-          fontSize: 'var(--us-text-md)',
           cursor: 'pointer',
           display: 'flex',
           alignItems: 'center',
@@ -114,6 +107,7 @@ export function CategoryPicker(props: {
       {open && (
         <div
           id={listId}
+          className="us-animate-fade"
           role="group"
           aria-label={t('categoryPicker.listLabel')}
           style={{
@@ -135,12 +129,12 @@ export function CategoryPicker(props: {
           }}
         >
           <div style={{ position: 'relative', padding: 10 }}>
-            {/* Centred on the 38px field: 10px of padding, then (38 - 14) / 2. */}
+            {/* Centred on the 36px field: 10px of padding, then (36 - 14) / 2. */}
             <Search
               size={14}
               aria-hidden="true"
               color="var(--us-text-dim)"
-              style={{ position: 'absolute', insetInlineStart: 20, top: 22 }}
+              style={{ position: 'absolute', insetInlineStart: 20, top: 21 }}
             />
             <input
               autoFocus
@@ -149,19 +143,8 @@ export function CategoryPicker(props: {
               placeholder={t('categoryPicker.search')}
               value={query}
               onChange={(event) => setQuery(event.target.value)}
-              style={{
-                width: '100%',
-                height: 38,
-                backgroundColor: 'var(--us-input-bg)',
-                border: '1px solid var(--us-border)',
-                borderRadius: 'var(--us-radius-control)',
-                paddingBlock: 0,
-                paddingInlineStart: 32,
-                paddingInlineEnd: 12,
-                color: 'var(--us-text-primary)',
-                fontSize: 'var(--us-text-sm)',
-                outline: 'none',
-              }}
+              className="us-field us-field-sm"
+              style={{ paddingInlineStart: 32 }}
             />
           </div>
           <div style={{ overflowY: 'auto', padding: '0 6px 6px 6px' }}>
@@ -171,21 +154,7 @@ export function CategoryPicker(props: {
               </div>
             )}
             {filtered.map((option) => (
-              <label
-                key={option.id}
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: 10,
-                  padding: '8px 10px',
-                  borderRadius: 6,
-                  fontSize: 'var(--us-text-sm)',
-                  lineHeight: '20px',
-                  color: 'var(--us-text-primary)',
-                  cursor: 'pointer',
-                  backgroundColor: props.selected.has(option.id) ? 'var(--us-gold-subtle)' : 'transparent',
-                }}
-              >
+              <label key={option.id} className="us-option">
                 <input type="checkbox" checked={props.selected.has(option.id)} onChange={() => toggle(option.id)} />
                 <span>{option.name}</span>
               </label>

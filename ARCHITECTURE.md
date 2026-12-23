@@ -48,7 +48,7 @@ verification page alone (see [Human verification](#human-verification)).
 | [settings.ts](extension/src/lib/settings.ts), [votes.ts](extension/src/lib/votes.ts), [theme.ts](extension/src/lib/theme.ts), [i18n.ts](extension/src/lib/i18n.ts)                                   | Saved email and language, vote hints, the theme, and the active language and direction.                                                                                          |
 | [drafts.ts](extension/src/lib/drafts.ts), [useDraft.ts](extension/src/entrypoints/sidepanel/hooks/useDraft.ts)                                                                                       | Saving a half finished form, screenshots included, to session storage and putting it back when the panel reopens.                                                                |
 | [locales](extension/src/locales)                                                                                                                                                                     | English, Arabic and Kurdish panel text. The store name and description are in [public/\_locales](extension/public/_locales).                                                     |
-| [theme.css](extension/src/styles/theme.css)                                                                                                                                                          | Shared styles, light/dark tokens, the type scale and the bundled fonts.                                                                                                          |
+| [theme.css](extension/src/styles/theme.css)                                                                                                                                                          | Shared styles: light/dark tokens, the type scale, the bundled fonts, and the button, field and row classes.                                                                      |
 | [testing](extension/src/testing)                                                                                                                                                                     | Unit test helpers: a fake API that refuses real hosts, JSON fixtures, and `openPanel`, which mounts the panel on a fake tab.                                                     |
 | [e2e](extension/e2e)                                                                                                                                                                                 | Browser tests of the production bundle, with external requests stubbed.                                                                                                          |
 
@@ -65,7 +65,7 @@ flowchart TD
     Event["Tab switched or navigated,<br/>or window focus changed"] --> Read["useActiveTab reads URL and title"]
     Read --> Own{"Unblock Syria's<br/>own site?"}
     Own -->|yes| Explain["Explain the panel"]
-    Own -->|no| Clean["matchUrl: drop credentials, query and fragment"]
+    Own -->|no| Clean["matchUrl: drop credentials, fragment and query,<br/>save a Google Play app ID"]
     Clean --> Supported{"Public web address,<br/>at most 2,048 characters?"}
     Supported -->|no| NoPage["Ask to open a website"]
     Supported -->|yes| Failed{"Lookup already failed<br/>for this address?"}
@@ -90,7 +90,12 @@ out-of-order answers. [useServiceMatch](extension/src/entrypoints/sidepanel/hook
 does the lookup. A new navigation aborts the pending request, although the server
 may already be handling it.
 
-[matchUrl](extension/src/lib/url.ts) skips non-web pages, IP addresses, single-label hosts, common local domains, and addresses longer than the API's 2,048-character limit. It preserves the path for service matching but removes query parameters, credentials, and fragments to avoid unnecessarily exposing potentially sensitive information. Sending the address in a POST body keeps it out of URL logs, while stripping query parameters provides an additional layer of privacy.
+[matchUrl](extension/src/lib/url.ts) skips non-web pages, IP addresses,
+single-label hosts, common local domains, and addresses longer than the API's
+2,048-character limit. It keeps the path for matching but removes credentials,
+the fragment and the query, which can hold private data. The one exception is
+the app ID on a Google Play app page, where every app shares the same path.
+Sending the address in a POST body keeps it out of URL logs.
 
 A loaded page, a tab switch or a reopened panel is looked up at once; only a
 tab that is still loading waits 350 ms, so a redirect chain costs one lookup.
@@ -447,17 +452,17 @@ Firefox lets you withdraw access to websites in the add-on's settings, and
 Chrome's site-access menu can withhold it. The panel then can't look up a page or
 send anything, so it shows a notice with a button that asks for the access again.
 
-| Store                    | Keys                                                                          | Lifetime                                            |
-| ------------------------ | ----------------------------------------------------------------------------- | --------------------------------------------------- |
-| `chrome.storage.local`   | `testerEmail`, `language`, `voteHint:<slug>` (and legacy `votedServiceSlugs`) | Until cleared                                       |
-| `chrome.storage.session` | `pendingReceipt:<path>:<target>`, `draft:<form>:<serviceKey>`                 | Until the browser restarts or the extension reloads |
-| `localStorage`           | `theme`                                                                       | Until cleared                                       |
+| Store                    | Keys                                                                             | Lifetime                                            |
+| ------------------------ | -------------------------------------------------------------------------------- | --------------------------------------------------- |
+| `chrome.storage.local`   | `testerEmail`, `language`, `voteHint:<slug>`, `sent:<time>:<id>`, `firstRunSeen` | Until cleared                                       |
+| `chrome.storage.session` | `pendingReceipt:<path>:<target>`, `draft:<form>:<serviceKey>`, `cache.<answer>`  | Until the browser restarts or the extension reloads |
+| `localStorage`           | `theme`                                                                          | Until cleared                                       |
 
 The saved email changes only after a successful submission with an email, or in
 Settings, where saving it blank clears it. Vote hints are separate keys, so panels
 update each other through storage events without overwriting each other. No
-browsing history is stored, and a screenshot is written only as part of the draft
-described above. Service logos load from the hosts the API supplies, without a
+browsing history is written to disk, and a screenshot is stored only as part of
+the draft described above. Service logos load from the hosts the API supplies, without a
 referrer.
 
 Chrome 123 is the minimum, for CSS `light-dark()`. Other Chromium browsers need

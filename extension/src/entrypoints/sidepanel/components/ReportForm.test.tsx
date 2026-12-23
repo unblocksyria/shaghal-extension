@@ -304,7 +304,7 @@ describe('what stops a report', () => {
     const add = await vi.waitFor(async () => {
       await closeEditorWindows();
       expect(coreUse.getByText('Click a screenshot to crop it or hide personal details.')).toBeDefined();
-      return coreUse.getByRole<HTMLButtonElement>('button', { name: 'Add another screenshot' });
+      return coreUse.getByRole<HTMLButtonElement>('button', { name: 'Add another' });
     });
     expect(add.disabled).toBe(true);
     expect(coreUse.queryByText('Add a note or a screenshot showing this.')).toBeNull();

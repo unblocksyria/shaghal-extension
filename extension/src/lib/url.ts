@@ -62,8 +62,19 @@ function isLocalHost(host: string): boolean {
 }
 
 /**
- * The page URL to send for matching, with the path kept but query parameters,
- * credentials and fragments removed.
+ * The query to keep for matching: only the app ID on a Google Play app page,
+ * where every app shares one path and the ID alone tells them apart.
+ */
+function matchQuery(host: string, page: URL): string {
+  if (host !== 'play.google.com' || page.pathname !== '/store/apps/details') return '';
+  const id = page.searchParams.get('id');
+  return id === null ? '' : new URLSearchParams({ id }).toString();
+}
+
+/**
+ * The page URL to send for matching, with the path kept but the query (save a
+ * Google Play app ID), credentials and fragment removed. Null for non-web,
+ * local or over-long URLs.
  */
 export function matchUrl(rawUrl: string | null): string | null {
   if (rawUrl === null) return null;
@@ -75,7 +86,7 @@ export function matchUrl(rawUrl: string | null): string | null {
     parsed.username = '';
     parsed.password = '';
     parsed.hash = '';
-    parsed.search = '';
+    parsed.search = matchQuery(host, parsed);
     const url = parsed.toString();
     return url.length <= 2048 ? url : null;
   } catch {

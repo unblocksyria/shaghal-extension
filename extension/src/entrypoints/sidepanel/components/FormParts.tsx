@@ -177,10 +177,11 @@ export function FormShell(props: {
         {props.children}
       </fieldset>
       {props.footer}
-      {trackDraft && <p style={hintStyle}>{t('form.stayOpen')}</p>}
+      {trackDraft && <p style={{ ...hintStyle, textAlign: 'center' }}>{t('form.draftKept')}</p>}
       {confirming && (
         <dialog
           ref={discard}
+          className="us-dialog"
           aria-labelledby="discard-draft-title"
           aria-describedby="discard-draft-text"
           onCancel={() => setConfirming(false)}
@@ -406,14 +407,14 @@ export function useScreenshots(pageUrl?: string | null): ScreenshotList & {
 }
 
 /**
- * Upload URLs are kept in the list, so a resend after a refusal reuses them.
- * Refuses while a capture or editor is open, since that screenshot would go unedited.
- */
-/**
  * Uploads every screenshot in `lists`, in order, and returns their addresses
  * per list. Each upload needs its own verification, so the next one is
  * fetched while the current file uploads, and the last upload fetches the
  * token for `then`, the form send that follows.
+ *
+ * Upload URLs are kept in the list, so a resend after a refusal reuses them.
+ * Refuses while a capture or editor is open, since that screenshot would go
+ * unedited.
  */
 export async function uploadScreenshots(
   lists: ScreenshotList[],
@@ -590,7 +591,7 @@ export function ScreenshotField(props: {
     return null;
   };
 
-  // A pasted image goes in like a dropped one (issue 46). A paste without an
+  // A pasted image goes in like a dropped one. A paste without an
   // image, such as text into a note, is left alone.
   const onPaste = useEffectEvent((event: ClipboardEvent) => {
     const files = Array.from(event.clipboardData?.files ?? []).filter((file) => file.type.startsWith('image/'));
@@ -684,7 +685,13 @@ export function ScreenshotField(props: {
         />
       )}
       <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-        <Button variant="surface" size="sm" onClick={() => void capture()} disabled={busy} icon={<Camera size={16} />}>
+        <Button
+          variant="surface"
+          size="sm"
+          onClick={() => void capture()}
+          disabled={busy}
+          icon={<Camera size={14} aria-hidden="true" />}
+        >
           {capturing && editing === null
             ? t('form.capturing')
             : items.length === 0
@@ -696,7 +703,7 @@ export function ScreenshotField(props: {
           size="sm"
           onClick={() => fileInput.current?.click()}
           disabled={busy}
-          icon={<Upload size={16} />}
+          icon={<Upload size={14} aria-hidden="true" />}
         >
           {t('form.uploadImages')}
         </Button>
@@ -887,7 +894,7 @@ export function NoEvidencePrompt(props: { message: string; fieldId: string; onSe
     <div className="us-callout us-callout-gold" role="alert" style={{ display: 'grid', gap: 12 }}>
       <span>{props.message}</span>
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
-        <Button variant="primary" size="sm" onClick={toField} icon={<Camera size={16} />}>
+        <Button variant="primary" size="sm" onClick={toField}>
           {t('form.addScreenshotFirst')}
         </Button>
         <Button variant="surface" size="sm" onClick={props.onSendAnyway}>

@@ -139,7 +139,7 @@ function captureTime(id: string): number {
 }
 
 /** The stored bytes as a screenshot again, with a fresh preview url. */
-export function fromShot(shot: DraftShot): PendingEvidence {
+function fromShot(shot: DraftShot): PendingEvidence {
   const blob = new Blob([shot.bytes], { type: shot.type });
   return {
     id: shot.id,
