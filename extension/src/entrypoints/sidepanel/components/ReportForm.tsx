@@ -542,17 +542,9 @@ export function ReportForm(props: {
                       onClick={() => removeNamed(part.key)}
                       aria-label={t('report.remove', { name: label })}
                       title={t('report.remove', { name: label })}
-                      style={{
-                        display: 'inline-flex',
-                        marginInlineStart: 'auto',
-                        marginBlock: -4,
-                        padding: 4,
-                        border: 'none',
-                        borderRadius: 6,
-                        background: 'none',
-                        color: 'var(--us-text-muted)',
-                        cursor: 'pointer',
-                      }}
+                      className="us-icon-btn us-icon-btn-quiet"
+                      // The icon, not its target, lines up with the fields' edge.
+                      style={{ marginInlineStart: 'auto', marginInlineEnd: -4 }}
                     >
                       <X size={16} aria-hidden="true" />
                     </button>

@@ -103,7 +103,7 @@ describe('pointing the tester at the gaps', () => {
     // Upgrade was checked after the change, so it needs nothing.
     expect(screen.queryByRole('button', { name: 'Still fails? Upgrade' })).toBeNull();
 
-    await user.click(within(prompt).getByRole('button', { name: 'Check them now' }));
+    await user.click(within(prompt).getByRole('button', { name: 'Check now' }));
     await screen.findByRole('heading', { name: 'Report what works' });
     expect(screen.getByRole('button', { name: 'Payment', pressed: true })).toBeDefined();
     expect(screen.getByText('On record: Fails, checked 10 Feb, 2026')).toBeDefined();
@@ -267,7 +267,7 @@ describe('what the record adds to a blocked card', () => {
 });
 
 describe('a tester outside Syria', () => {
-  it('hears on the card that tests only count from Syria, and is led to the vote', async () => {
+  it('hears on the card that tests only count from Syria, and is not asked to test', async () => {
     fakeApi()
       .on('GET', '/cdn-cgi/trace', { text: 'loc=DE\n' })
       .on('POST', '/services/match', { data: matched({ availability: 'unknown' }) })
@@ -275,11 +275,12 @@ describe('a tester outside Syria', () => {
 
     await openPanel('https://abroad.example/');
     const notice = await screen.findByText(/Tests only count from a Syrian connection/, {}, { timeout: 3000 });
-    expect(notice.closest('[role="status"]')?.textContent).toContain('Germany');
-    // Without a test that can count, the vote comes first again.
-    const vote = screen.getByRole('button', { name: /I need this/ });
-    const report = screen.getByRole('button', { name: 'Report what works' });
-    expect(vote.compareDocumentPosition(report) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    const said = notice.closest('[role="status"]')?.textContent;
+    expect(said).toContain('Germany');
+    expect(said).toContain('Your vote still counts');
+    // A report is still possible, but the card stops asking for a test.
+    expect(screen.getByRole('button', { name: 'Report what works' })).toBeDefined();
+    expect(screen.queryByRole('button', { name: 'Test it from Syria' })).toBeNull();
   });
 });
 

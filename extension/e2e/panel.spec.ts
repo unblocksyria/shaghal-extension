@@ -123,7 +123,7 @@ test('searches the catalogue when the page is not tracked, and opens the pick', 
 
   const row = panel.getByRole('button', { name: /Netflix/ });
   await expect(row).toBeVisible({ timeout: 15_000 });
-  await expect(panel.getByRole('button', { name: 'Report a Service' })).toBeVisible();
+  await expect(panel.getByRole('button', { name: 'Report a service' })).toBeVisible();
 
   const sent = api.calls.find((call) => call.method === 'GET' && call.path === '/services');
   expect(sent).toBeDefined();

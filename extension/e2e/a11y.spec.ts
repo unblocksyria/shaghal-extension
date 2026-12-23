@@ -58,10 +58,10 @@ async function showTestPage(page: Page, panel: Page, language: 'en' | 'ar'): Pro
 const T = {
   en: {
     report: 'Report what works',
-    correct: 'Suggest Correction',
+    correct: 'Suggest correction',
     settings: 'Settings',
     back: /Back to Netflix/,
-    reportNew: 'Report a Service',
+    reportNew: 'Report a service',
     pickTitle: 'Which service is this?',
     firstRun: 'How a test counts',
   },

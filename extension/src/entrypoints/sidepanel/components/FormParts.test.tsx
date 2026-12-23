@@ -82,8 +82,8 @@ async function openReportService(user: UserEvent, pageUrl: string): Promise<Fake
     .on('POST', '/submissions', { status: 201, json: { id: 'receipt' } })
     .install();
   await openPanel(pageUrl);
-  await user.click(await screen.findByRole('button', { name: 'Report a Service' }, { timeout: 3000 }));
-  await screen.findByRole('heading', { name: 'Report a Service' });
+  await user.click(await screen.findByRole('button', { name: 'Report a service' }, { timeout: 3000 }));
+  await screen.findByRole('heading', { name: 'Report a service' });
   return api;
 }
 
@@ -97,13 +97,13 @@ describe('the screenshot list', () => {
       .on('POST', '/uploads/evidence', { status: 502, json: { error: 'UPSTREAM_ERROR', requestId: 'upload-123' } })
       .install();
     await openPanel('https://upload-failure.example/download');
-    await user.click(await screen.findByRole('button', { name: 'Report a Service' }, { timeout: 3000 }));
-    await screen.findByRole('heading', { name: 'Report a Service' });
+    await user.click(await screen.findByRole('button', { name: 'Report a service' }, { timeout: 3000 }));
+    await screen.findByRole('heading', { name: 'Report a service' });
     await user.type(screen.getByRole('textbox', { name: 'Service name' }), 'Blocked Service');
     await user.click(screen.getByRole('button', { name: 'Add screenshot' }));
     await screen.findByAltText('Evidence #1');
     await closeEditorWindows();
-    await pressSend(user, 'Submit Report');
+    await pressSend(user, 'Submit report');
     await screen.findByText(/The server answered with an error \(502\).*Reference: upload-123/);
     expect(api.callsTo('POST', '/uploads/evidence')).toHaveLength(1);
     expect(api.callsTo('POST', '/submissions')).toHaveLength(0);
@@ -116,7 +116,7 @@ describe('the screenshot list', () => {
 
     await user.click(screen.getByRole('button', { name: 'Add screenshot' }));
     await screen.findByAltText('Evidence #1');
-    expect(screen.getByRole('button', { name: 'Add another screenshot' })).toBeDefined();
+    expect(screen.getByRole('button', { name: 'Add another' })).toBeDefined();
 
     await user.click(screen.getByRole('button', { name: 'Remove evidence #1' }));
     expect(screen.queryByAltText('Evidence #1')).toBeNull();
@@ -159,8 +159,8 @@ describe('the screenshot list', () => {
       })
       .install();
     await openPanel('https://retry.example/download');
-    await user.click(await screen.findByRole('button', { name: 'Report a Service' }, { timeout: 3000 }));
-    await screen.findByRole('heading', { name: 'Report a Service' });
+    await user.click(await screen.findByRole('button', { name: 'Report a service' }, { timeout: 3000 }));
+    await screen.findByRole('heading', { name: 'Report a service' });
 
     await user.type(screen.getByRole('textbox', { name: 'Service name' }), 'Blocked Service');
     await user.click(screen.getByRole('button', { name: 'Add screenshot' }));
@@ -168,12 +168,12 @@ describe('the screenshot list', () => {
     // Capturing opens the editor. Close it without changes.
     await closeEditorWindows();
 
-    await pressSend(user, 'Submit Report');
+    await pressSend(user, 'Submit report');
     await screen.findByText('Needs a description');
     expect(api.callsTo('POST', '/uploads/evidence')).toHaveLength(1);
     expect(api.callsTo('POST', '/submissions')).toHaveLength(1);
 
-    await pressSend(user, 'Submit Report');
+    await pressSend(user, 'Submit report');
     await screen.findByRole('heading', { name: 'Report received' });
     expect(api.callsTo('POST', '/uploads/evidence')).toHaveLength(1);
     expect(api.callsTo('POST', '/submissions').at(1)?.json).toMatchObject({
@@ -194,19 +194,19 @@ describe('the screenshot list', () => {
       .on('POST', '/submissions', { status: 201, json: { id: 'receipt' } })
       .install();
     await openPanel('https://empty-upload.example/download');
-    await user.click(await screen.findByRole('button', { name: 'Report a Service' }, { timeout: 3000 }));
-    await screen.findByRole('heading', { name: 'Report a Service' });
+    await user.click(await screen.findByRole('button', { name: 'Report a service' }, { timeout: 3000 }));
+    await screen.findByRole('heading', { name: 'Report a service' });
     await user.type(screen.getByRole('textbox', { name: 'Service name' }), 'Blocked Service');
     await user.click(screen.getByRole('button', { name: 'Add screenshot' }));
     await screen.findByAltText('Evidence #1');
     await closeEditorWindows();
 
-    await pressSend(user, 'Submit Report');
+    await pressSend(user, 'Submit report');
     expect((await screen.findByRole('alert')).textContent).toBe(
       'A screenshot could not be uploaded: The upload answered without a file address.',
     );
     // The form is not left busy, and nothing was submitted.
-    const send = screen.getByRole<HTMLButtonElement>('button', { name: 'Submit Report' });
+    const send = screen.getByRole<HTMLButtonElement>('button', { name: 'Submit report' });
     expect(send.getAttribute('aria-disabled')).toBe('false');
     expect(api.callsTo('POST', '/submissions')).toHaveLength(0);
 
@@ -394,7 +394,7 @@ describe('picking files instead of capturing', () => {
 
     await screen.findByAltText('Evidence #1');
     await closeEditorWindows();
-    expect(screen.getByRole('button', { name: 'Add another screenshot' })).toBeDefined();
+    expect(screen.getByRole('button', { name: 'Add another' })).toBeDefined();
   });
 
   it('takes a pasted image like a dropped one, and leaves a text paste alone', async () => {
@@ -521,7 +521,7 @@ describe('picking files instead of capturing', () => {
     expect(screen.getByAltText('Evidence #1')).toBeDefined();
     expect(screen.getByAltText('Evidence #2')).toBeDefined();
     expect(screen.queryByRole('dialog')).toBeNull();
-    expect(screen.getByRole<HTMLButtonElement>('button', { name: 'Add another screenshot' }).disabled).toBe(false);
+    expect(screen.getByRole<HTMLButtonElement>('button', { name: 'Add another' }).disabled).toBe(false);
   });
 });
 
@@ -709,8 +709,8 @@ describe('guards against presses and drops that add nothing', () => {
     stubScreenshot();
     fakeApi().on('POST', '/services/match', { data: matchNone }).install();
     const panel = await openPanel('https://queue-close.example/download');
-    await user.click(await screen.findByRole('button', { name: 'Report a Service' }, { timeout: 3000 }));
-    await screen.findByRole('heading', { name: 'Report a Service' });
+    await user.click(await screen.findByRole('button', { name: 'Report a service' }, { timeout: 3000 }));
+    await screen.findByRole('heading', { name: 'Report a service' });
 
     const input = document.querySelector<HTMLInputElement>('input[type="file"]');
     if (input === null) throw new Error('The form has no file picker');
@@ -805,10 +805,10 @@ describe('guards against presses and drops that add nothing', () => {
     const releaseSubmission = api.hold('POST', '/submissions', { status: 201, json: { id: 'receipt' } });
     api.install();
     await openPanel('https://sending.example/download');
-    await user.click(await screen.findByRole('button', { name: 'Report a Service' }, { timeout: 3000 }));
-    await screen.findByRole('heading', { name: 'Report a Service' });
+    await user.click(await screen.findByRole('button', { name: 'Report a service' }, { timeout: 3000 }));
+    await screen.findByRole('heading', { name: 'Report a service' });
     await user.type(screen.getByRole('textbox', { name: 'Service name' }), 'Blocked Service');
-    await pressSend(user, 'Submit Report');
+    await pressSend(user, 'Submit report');
 
     const field = screen.getByText('Or drop or paste an image here.').closest<HTMLElement>('.us-dropzone');
     if (field === null) throw new Error('The screenshot field is not there');

@@ -91,8 +91,8 @@ describe('settings over a form', () => {
     fakeApi().on('POST', '/services/match', { data: matchNone }).install();
 
     await openPanel('https://keep.example/download');
-    await user.click(await screen.findByRole('button', { name: 'Report a Service' }, { timeout: 3000 }));
-    await screen.findByRole('heading', { name: 'Report a Service' });
+    await user.click(await screen.findByRole('button', { name: 'Report a service' }, { timeout: 3000 }));
+    await screen.findByRole('heading', { name: 'Report a service' });
 
     await user.type(screen.getByRole('textbox', { name: 'Service name' }), 'Kept Service');
     await user.click(screen.getByRole('button', { name: 'Add screenshot' }));
@@ -106,7 +106,7 @@ describe('settings over a form', () => {
     expect(screen.queryByRole('textbox', { name: 'Service name' })).toBeNull();
 
     await user.click(screen.getByRole('button', { name: 'Back' }));
-    await screen.findByRole('heading', { name: 'Report a Service' });
+    await screen.findByRole('heading', { name: 'Report a service' });
     expect(screen.getByRole('textbox', { name: 'Service name' })).toHaveProperty('value', 'Kept Service');
     expect(screen.getByAltText('Evidence #1')).toBeDefined();
   });
@@ -130,14 +130,14 @@ describe('focus as views open and close', () => {
     expect(document.activeElement).toBe(await screen.findByRole('heading', { name: 'Netflix' }));
   });
 
-  it('returns focus to the Report a Service opener by way of the card heading', async () => {
+  it('returns focus to the Report a service opener by way of the card heading', async () => {
     const user = userEvent.setup();
     fakeApi().on('POST', '/services/match', { data: matchNone }).install();
 
     await openPanel('https://untracked-focus.example/');
-    await user.click(await screen.findByRole('button', { name: 'Report a Service' }, { timeout: 3000 }));
+    await user.click(await screen.findByRole('button', { name: 'Report a service' }, { timeout: 3000 }));
 
-    expect(document.activeElement).toBe(await screen.findByRole('heading', { name: 'Report a Service' }));
+    expect(document.activeElement).toBe(await screen.findByRole('heading', { name: 'Report a service' }));
 
     await user.click(screen.getByRole('button', { name: 'Back' }));
     expect(document.activeElement).toBe(
@@ -259,7 +259,7 @@ describe('leaving a page while its form opens', () => {
     release();
 
     // The new page's card, not a report form for the old one.
-    await screen.findByRole('button', { name: 'Report a Service' }, { timeout: 3000 });
+    await screen.findByRole('button', { name: 'Report a service' }, { timeout: 3000 });
     expect(screen.queryByRole('heading', { name: 'Report what works' })).toBeNull();
     expect(screen.queryByText('Opening…')).toBeNull();
     expect(screen.queryByText(/Could not open/)).toBeNull();
@@ -281,7 +281,7 @@ describe('picking from a list', () => {
 
     // Another site shows its own card.
     await navigateTo('https://other.example/');
-    await screen.findByRole('button', { name: 'Report a Service' }, { timeout: 3000 });
+    await screen.findByRole('button', { name: 'Report a service' }, { timeout: 3000 });
     expect(screen.queryByRole('heading', { name: 'Google' })).toBeNull();
 
     // Another page on the same site asks again, since the pick was for one page.

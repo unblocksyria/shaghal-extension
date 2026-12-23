@@ -22,22 +22,14 @@ export const BrandHeader: React.FC<{ onOpenSettings: () => void }> = ({ onOpenSe
         href={`${SITE_BASE}${sitePathSegment(activeLanguage())}`}
         target="_blank"
         rel="noreferrer"
-        style={{
-          display: 'inline-flex',
-          alignItems: 'center',
-          gap: 10,
-          textDecoration: 'none',
-          color: 'var(--us-text-primary)',
-          transition: 'opacity 0.2s ease',
-        }}
-        onMouseEnter={(e) => (e.currentTarget.style.opacity = '0.85')}
-        onMouseLeave={(e) => (e.currentTarget.style.opacity = '1')}
+        className="us-home-link"
         title={t('header.home')}
         // The logo is a picture of words, so the link is named in words.
         aria-label={`${t('header.home')} ${t('common.newTab')}`}
       >
         <svg
-          width="132"
+          // The drawing's own proportions, so no blank edge pushes it off the gutter.
+          width="117"
           height="38"
           viewBox="0 0 142 46"
           fill="none"
@@ -84,30 +76,7 @@ export const BrandHeader: React.FC<{ onOpenSettings: () => void }> = ({ onOpenSe
           onClick={onOpenSettings}
           title={t('header.settings')}
           aria-label={t('header.settings')}
-          style={{
-            background: 'var(--us-card)',
-            border: '1px solid var(--us-border)',
-            borderRadius: 'var(--us-radius-control)',
-            width: 36,
-            height: 36,
-            color: 'var(--us-text-muted)',
-            cursor: 'pointer',
-            display: 'inline-flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            // Not `all`: the focus ring would animate in from the wrong place.
-            transition: 'color 0.15s ease, border-color 0.15s ease, background-color 0.15s ease',
-          }}
-          onMouseEnter={(e) => {
-            e.currentTarget.style.color = 'var(--us-accent-text)';
-            e.currentTarget.style.borderColor = 'var(--us-gold)';
-            e.currentTarget.style.background = 'var(--us-hover-tint)';
-          }}
-          onMouseLeave={(e) => {
-            e.currentTarget.style.color = 'var(--us-text-muted)';
-            e.currentTarget.style.borderColor = 'var(--us-border)';
-            e.currentTarget.style.background = 'var(--us-card)';
-          }}
+          className="us-icon-btn"
         >
           <Settings size={16} aria-hidden="true" />
         </button>

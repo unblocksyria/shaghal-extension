@@ -35,7 +35,7 @@ export function StatusBadge(props: { availability: Availability; small?: boolean
         lineHeight: small ? '16px' : '18px',
         fontWeight: 500,
         padding: small ? '2px 8px' : '3px 10px',
-        borderRadius: small ? 6 : 'var(--us-radius-badge)',
+        borderRadius: small ? 'var(--us-radius-inner)' : 'var(--us-radius-badge)',
         color: 'var(--us-on-color)',
         backgroundColor: fill,
         boxShadow: props.availability === 'available' ? 'inset 0 0 0 2px rgba(255, 255, 255, 0.4)' : undefined,
@@ -92,26 +92,6 @@ export function ServiceLogo(props: { service: CatalogService; size: number }) {
 }
 
 /** One service in a list: a candidate to pick, or an alternative to open. */
-const rowStyle: React.CSSProperties = {
-  display: 'flex',
-  // Under heavy zoom the badge drops below the name rather than squeezing it.
-  flexWrap: 'wrap',
-  alignItems: 'center',
-  gap: '4px 12px',
-  width: '100%',
-  minHeight: 48,
-  textAlign: 'start',
-  backgroundColor: 'var(--us-card)',
-  border: '1px solid var(--us-border)',
-  borderRadius: 'var(--us-radius-control)',
-  padding: '8px 12px',
-  transition: 'background-color 0.15s ease, border-color 0.15s ease',
-  cursor: 'pointer',
-  color: 'inherit',
-  fontFamily: 'inherit',
-  textDecoration: 'none',
-};
-
 export function ServiceRow(props: {
   service: CatalogService;
   onPick?: () => void;
@@ -121,52 +101,50 @@ export function ServiceRow(props: {
   /** A short line under the name, such as why the service needs a check. */
   detail?: string;
 }) {
-  const [hovered, setHovered] = useState(false);
-  const style: React.CSSProperties = hovered
-    ? { ...rowStyle, borderColor: 'var(--us-border-hover)', backgroundColor: 'var(--us-hover-tint)' }
-    : rowStyle;
-  const hover = {
-    onMouseEnter: () => setHovered(true),
-    onMouseLeave: () => setHovered(false),
-  };
   const body = (
     <>
       <ServiceLogo service={props.service} size={28} />
-      <span style={{ flex: '1 1 96px', minWidth: 0, display: 'grid' }}>
-        <span
-          style={{
-            fontSize: 'var(--us-text-md)',
-            lineHeight: '20px',
-            fontWeight: 500,
-            color: 'var(--us-text-primary)',
-          }}
-        >
-          {serviceName(props.service)}
-        </span>
-        {props.detail !== undefined && (
-          <span style={{ fontSize: 'var(--us-text-xs)', lineHeight: '16px', color: 'var(--us-text-muted)' }}>
-            {props.detail}
+      {/* Where there is no room beside the name, the badge drops below it, clear of the logo. */}
+      <span style={{ flex: 1, minWidth: 0, display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '4px 12px' }}>
+        <span style={{ flex: '1 1 80px', minWidth: 0, display: 'grid' }}>
+          <span
+            style={{
+              fontSize: 'var(--us-text-md)',
+              lineHeight: '20px',
+              fontWeight: 500,
+              color: 'var(--us-text-primary)',
+            }}
+          >
+            {serviceName(props.service)}
           </span>
-        )}
+          {props.detail !== undefined && (
+            <span style={{ fontSize: 'var(--us-text-xs)', lineHeight: '16px', color: 'var(--us-text-muted)' }}>
+              {props.detail}
+            </span>
+          )}
+        </span>
+        {/* One piece, so the arrow never wraps to a line of its own. */}
+        <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8, flexShrink: 0 }}>
+          <StatusBadge availability={props.service.availability} small />
+          {props.href !== undefined && (
+            <>
+              <ArrowUpRight size={14} aria-hidden="true" style={{ flexShrink: 0, color: 'var(--us-text-muted)' }} />
+              <NewTabNote />
+            </>
+          )}
+        </span>
       </span>
-      <StatusBadge availability={props.service.availability} small />
-      {props.href !== undefined && (
-        <>
-          <ArrowUpRight size={14} aria-hidden="true" style={{ flexShrink: 0, color: 'var(--us-text-muted)' }} />
-          <NewTabNote />
-        </>
-      )}
     </>
   );
   if (props.href !== undefined) {
     return (
-      <a href={props.href} target="_blank" rel="noreferrer" onClick={props.onOpen} style={style} {...hover}>
+      <a href={props.href} target="_blank" rel="noreferrer" onClick={props.onOpen} className="us-row">
         {body}
       </a>
     );
   }
   return (
-    <button type="button" onClick={props.onPick} style={style} {...hover}>
+    <button type="button" onClick={props.onPick} className="us-row">
       {body}
     </button>
   );

@@ -177,10 +177,11 @@ export function FormShell(props: {
         {props.children}
       </fieldset>
       {props.footer}
-      {trackDraft && <p style={hintStyle}>{t('form.stayOpen')}</p>}
+      {trackDraft && <p style={{ ...hintStyle, textAlign: 'center' }}>{t('form.draftKept')}</p>}
       {confirming && (
         <dialog
           ref={discard}
+          className="us-dialog"
           aria-labelledby="discard-draft-title"
           aria-describedby="discard-draft-text"
           onCancel={() => setConfirming(false)}
@@ -684,7 +685,13 @@ export function ScreenshotField(props: {
         />
       )}
       <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-        <Button variant="surface" size="sm" onClick={() => void capture()} disabled={busy} icon={<Camera size={16} />}>
+        <Button
+          variant="surface"
+          size="sm"
+          onClick={() => void capture()}
+          disabled={busy}
+          icon={<Camera size={14} aria-hidden="true" />}
+        >
           {capturing && editing === null
             ? t('form.capturing')
             : items.length === 0
@@ -696,7 +703,7 @@ export function ScreenshotField(props: {
           size="sm"
           onClick={() => fileInput.current?.click()}
           disabled={busy}
-          icon={<Upload size={16} />}
+          icon={<Upload size={14} aria-hidden="true" />}
         >
           {t('form.uploadImages')}
         </Button>
@@ -887,7 +894,7 @@ export function NoEvidencePrompt(props: { message: string; fieldId: string; onSe
     <div className="us-callout us-callout-gold" role="alert" style={{ display: 'grid', gap: 12 }}>
       <span>{props.message}</span>
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
-        <Button variant="primary" size="sm" onClick={toField} icon={<Camera size={16} />}>
+        <Button variant="primary" size="sm" onClick={toField}>
           {t('form.addScreenshotFirst')}
         </Button>
         <Button variant="surface" size="sm" onClick={props.onSendAnyway}>

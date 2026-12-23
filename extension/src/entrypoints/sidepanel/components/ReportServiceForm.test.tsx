@@ -20,8 +20,8 @@ async function openReportService(user: UserEvent, pageUrl: string): Promise<Fake
     .on('POST', '/submissions', { status: 201, json: { id: 'receipt' } })
     .install();
   await openPanel(pageUrl);
-  await user.click(await screen.findByRole('button', { name: 'Report a Service' }, { timeout: 3000 }));
-  await screen.findByRole('heading', { name: 'Report a Service' });
+  await user.click(await screen.findByRole('button', { name: 'Report a service' }, { timeout: 3000 }));
+  await screen.findByRole('heading', { name: 'Report a service' });
   return api;
 }
 
@@ -31,7 +31,7 @@ describe('the report a service form', () => {
     const api = await openReportService(user, 'https://untracked.example/download');
 
     await user.type(screen.getByRole('textbox', { name: 'Service name' }), 'Untracked Download');
-    await pressSend(user, 'Submit Report');
+    await pressSend(user, 'Submit report');
 
     await screen.findByRole('heading', { name: 'Report received' });
     const sent = api.callsTo('POST', '/submissions');
@@ -51,7 +51,7 @@ describe('the report a service form', () => {
     const user = userEvent.setup();
     const api = await openReportService(user, 'https://another-untracked.example/');
 
-    const submit = screen.getByRole<HTMLButtonElement>('button', { name: 'Submit Report' });
+    const submit = screen.getByRole<HTMLButtonElement>('button', { name: 'Submit report' });
     expect(submit.getAttribute('aria-disabled')).toBe('true');
     expect(screen.getByText('Enter the service name.')).toBeDefined();
     // Blocked but still reachable by Tab, and it says why.
@@ -73,11 +73,11 @@ describe('the report a service form', () => {
       .install();
 
     await openPanel('https://failed-send.example/download');
-    await user.click(await screen.findByRole('button', { name: 'Report a Service' }, { timeout: 3000 }));
-    await screen.findByRole('heading', { name: 'Report a Service' });
+    await user.click(await screen.findByRole('button', { name: 'Report a service' }, { timeout: 3000 }));
+    await screen.findByRole('heading', { name: 'Report a service' });
 
     await user.type(screen.getByRole('textbox', { name: 'Service name' }), 'Half typed Service');
-    await pressSend(user, 'Submit Report');
+    await pressSend(user, 'Submit report');
 
     await screen.findByText('Name is already tracked');
     expect(screen.getByRole('textbox', { name: 'Service name' })).toHaveProperty('value', 'Half typed Service');
@@ -90,10 +90,10 @@ it('prefills the next form and Settings with the email from a successful report'
   await openReportService(user, 'https://remember.example/');
   await user.type(screen.getByRole('textbox', { name: 'Service name' }), 'Example');
   await user.type(screen.getByRole('textbox', { name: 'Your email' }), 'tester@example.com');
-  await pressSend(user, 'Submit Report');
+  await pressSend(user, 'Submit report');
   await screen.findByRole('heading', { name: 'Report received' });
   await user.click(screen.getByRole('button', { name: 'Done' }));
-  await user.click(await screen.findByRole('button', { name: 'Report a Service' }));
+  await user.click(await screen.findByRole('button', { name: 'Report a service' }));
   await waitFor(() =>
     expect(screen.getByRole('textbox', { name: 'Your email' })).toHaveProperty('value', 'tester@example.com'),
   );
@@ -121,21 +121,21 @@ it('offers to discard an earlier send that could not be confirmed, then sends th
     .on('POST', '/submission-receipts', { json: { state: 'unconfirmed' } })
     .install();
   await openPanel('https://unconfirmed.example/');
-  await user.click(await screen.findByRole('button', { name: 'Report a Service' }, { timeout: 3000 }));
+  await user.click(await screen.findByRole('button', { name: 'Report a service' }, { timeout: 3000 }));
 
   const name = await screen.findByRole('textbox', { name: 'Service name' });
   await user.clear(name);
   await user.type(name, 'First');
-  await pressSend(user, 'Submit Report');
+  await pressSend(user, 'Submit report');
   await screen.findByText('Try later');
   expect(screen.queryByRole('button', { name: 'Discard earlier attempt' })).toBeNull();
 
   await user.type(name, ' edited');
-  await pressSend(user, 'Submit Report');
+  await pressSend(user, 'Submit report');
   await user.click(await screen.findByRole('button', { name: 'Discard earlier attempt' }));
   await screen.findByText('The earlier attempt was discarded. Send again to submit these details.');
 
-  await pressSend(user, 'Submit Report');
+  await pressSend(user, 'Submit report');
   await screen.findByRole('heading', { name: 'Report received' });
   const [first, second] = api.callsTo('POST', '/submissions');
   expect(second?.json).toMatchObject({ name: 'First edited' });
@@ -174,7 +174,7 @@ describe('what the form sends', () => {
     const api = await openReportService(user, 'https://described.example/');
     await user.type(screen.getByRole('textbox', { name: 'Service name' }), 'Described Service');
     await user.type(screen.getByRole('textbox', { name: 'Description' }), '  Blocks Syria at login.  ');
-    await pressSend(user, 'Submit Report');
+    await pressSend(user, 'Submit report');
     await screen.findByRole('heading', { name: 'Report received' });
     expect(api.callsTo('POST', '/submissions').at(0)?.json).toMatchObject({ description: 'Blocks Syria at login.' });
   });
@@ -184,7 +184,7 @@ describe('what the form sends', () => {
     const api = await openReportService(user, 'https://email.example/');
     await user.type(screen.getByRole('textbox', { name: 'Service name' }), 'Some Service');
     await user.type(screen.getByRole('textbox', { name: 'Your email' }), 'not-an-email');
-    await pressSend(user, 'Submit Report');
+    await pressSend(user, 'Submit report');
     expect((await screen.findByRole('alert')).textContent).toBe('Enter a valid email address, or leave it blank.');
     expect(api.callsTo('POST', '/submissions')).toHaveLength(0);
 
@@ -208,14 +208,14 @@ it('says so when the earlier attempt cannot be discarded', async () => {
     .on('POST', '/submission-receipts', { json: { state: 'unconfirmed' } })
     .install();
   await openPanel('https://undiscardable.example/');
-  await user.click(await screen.findByRole('button', { name: 'Report a Service' }, { timeout: 3000 }));
+  await user.click(await screen.findByRole('button', { name: 'Report a service' }, { timeout: 3000 }));
 
   const name = await screen.findByRole('textbox', { name: 'Service name' });
   await user.type(name, 'First');
-  await pressSend(user, 'Submit Report');
+  await pressSend(user, 'Submit report');
   await screen.findByText('Try later');
   await user.type(name, ' edited');
-  await pressSend(user, 'Submit Report');
+  await pressSend(user, 'Submit report');
 
   vi.spyOn(fakeBrowser.storage.session, 'remove').mockRejectedValueOnce(new Error('quota'));
   await user.click(await screen.findByRole('button', { name: 'Discard earlier attempt' }));
@@ -243,12 +243,12 @@ describe('keeping the report a service form across a closed panel', () => {
 
     cleanup();
     render(<SidePanelApp />);
-    await user.click(await screen.findByRole('button', { name: 'Report a Service' }));
-    await screen.findByRole('heading', { name: 'Report a Service' });
+    await user.click(await screen.findByRole('button', { name: 'Report a service' }));
+    await screen.findByRole('heading', { name: 'Report a service' });
 
     expect(screen.getByRole('textbox', { name: 'Service name' })).toHaveProperty('value', 'Half typed Service');
 
-    await pressSend(user, 'Submit Report');
+    await pressSend(user, 'Submit report');
     await screen.findByRole('heading', { name: 'Report received' });
     expect(await storedServiceDraft()).toBeUndefined();
   });
@@ -263,7 +263,7 @@ describe('keeping the report a service form across a closed panel', () => {
 
     cleanup();
     render(<SidePanelApp />);
-    await user.click(await screen.findByRole('button', { name: 'Report a Service' }));
+    await user.click(await screen.findByRole('button', { name: 'Report a service' }));
     const chip = await screen.findByRole('button', { name: "It doesn't load" });
     expect(chip.getAttribute('aria-pressed')).toBe('true');
     await user.click(chip);
@@ -287,8 +287,8 @@ describe('keeping the report a service form across a closed panel', () => {
 
     cleanup();
     await openPanel('https://partial.example/download', { keepSession: true });
-    await user.click(await screen.findByRole('button', { name: 'Report a Service' }));
-    await screen.findByRole('heading', { name: 'Report a Service' });
+    await user.click(await screen.findByRole('button', { name: 'Report a service' }));
+    await screen.findByRole('heading', { name: 'Report a service' });
 
     expect(screen.getByRole('textbox', { name: 'Service name' })).toHaveProperty('value', '');
     expect(screen.getByRole('textbox', { name: 'Description' })).toHaveProperty('value', '');
@@ -327,8 +327,8 @@ describe('keeping the report a service form across a closed panel', () => {
 
     cleanup();
     await openPanel('https://shots.example/download', { keepSession: true });
-    await user.click(await screen.findByRole('button', { name: 'Report a Service' }));
-    await screen.findByRole('heading', { name: 'Report a Service' });
+    await user.click(await screen.findByRole('button', { name: 'Report a service' }));
+    await screen.findByRole('heading', { name: 'Report a service' });
 
     expect(await screen.findByAltText('Evidence #1')).toBeDefined();
     expect(screen.getByRole('textbox', { name: 'Service name' })).toHaveProperty('value', 'Half typed Service');
@@ -344,14 +344,14 @@ describe('helping the reviewer', () => {
       .on('POST', '/submissions', { status: 201, json: { id: 'receipt' } })
       .install();
     await openPanel('https://waiting.example/');
-    await user.click(await screen.findByRole('button', { name: 'Report a Service' }, { timeout: 3000 }));
+    await user.click(await screen.findByRole('button', { name: 'Report a service' }, { timeout: 3000 }));
 
     expect((await screen.findByRole('status')).textContent).toContain('Someone already sent this site');
     expect(new URL(api.callsTo('GET', '/check-duplicate').at(-1)!.url).searchParams.get('url')).toBe(
       'https://waiting.example',
     );
     await user.type(screen.getByRole('textbox', { name: 'Service name' }), 'Waiting Service');
-    await pressSend(user, 'Submit Report');
+    await pressSend(user, 'Submit report');
     await screen.findByRole('heading', { name: 'Report received' });
   });
 
@@ -362,7 +362,7 @@ describe('helping the reviewer', () => {
       .on('GET', '/check-duplicate', { status: 500, json: { error: 'DOWN' } })
       .install();
     await openPanel('https://unchecked.example/');
-    await user.click(await screen.findByRole('button', { name: 'Report a Service' }, { timeout: 3000 }));
+    await user.click(await screen.findByRole('button', { name: 'Report a service' }, { timeout: 3000 }));
     await waitFor(() => expect(api.callsTo('GET', '/check-duplicate')).toHaveLength(1));
     expect(screen.queryByText(/Someone already sent this site/)).toBeNull();
   });
@@ -373,7 +373,7 @@ describe('helping the reviewer', () => {
     await user.type(screen.getByRole('textbox', { name: 'Service name' }), 'Region Locked');
     await user.click(screen.getByRole('button', { name: '"Not available in your region"' }));
     await user.type(screen.getByRole('textbox', { name: 'Description' }), 'Shown right after sign-up.');
-    await pressSend(user, 'Submit Report');
+    await pressSend(user, 'Submit report');
     await screen.findByRole('heading', { name: 'Report received' });
     expect(api.callsTo('POST', '/submissions').at(0)?.json).toMatchObject({
       description: 'From Syria: It says it is not available in this country or region.\nShown right after sign-up.',
@@ -384,7 +384,7 @@ describe('helping the reviewer', () => {
     const user = userEvent.setup();
     const api = await openReportService(user, 'https://bare.example/');
     await user.type(screen.getByRole('textbox', { name: 'Service name' }), 'Bare Service');
-    await user.click(screen.getByRole('button', { name: 'Submit Report' }));
+    await user.click(screen.getByRole('button', { name: 'Submit report' }));
 
     const prompt = screen.getByRole('alert');
     expect(prompt.textContent).toContain('Screenshots are how we verify a new service');
@@ -392,7 +392,7 @@ describe('helping the reviewer', () => {
     await user.click(screen.getByRole('button', { name: 'Add a screenshot' }));
     expect(document.activeElement?.textContent).toBe('Add screenshot');
 
-    await user.click(screen.getByRole('button', { name: 'Submit Report' }));
+    await user.click(screen.getByRole('button', { name: 'Submit report' }));
     await user.click(screen.getByRole('button', { name: 'Send anyway' }));
     await screen.findByRole('heading', { name: 'Report received' });
     expect(api.callsTo('POST', '/submissions')).toHaveLength(1);
@@ -402,7 +402,7 @@ describe('helping the reviewer', () => {
     const user = userEvent.setup();
     await openReportService(user, 'https://recorded.example/');
     await user.type(screen.getByRole('textbox', { name: 'Service name' }), 'Recorded Service');
-    await pressSend(user, 'Submit Report');
+    await pressSend(user, 'Submit report');
     await screen.findByRole('heading', { name: 'Report received' });
     await waitFor(async () =>
       expect(await sentHistory()).toEqual([
@@ -433,9 +433,9 @@ it('goes back to the card when a service from the list after sending is opened',
     }))
     .install();
   await openPanel('https://after-send.example/');
-  await user.click(await screen.findByRole('button', { name: 'Report a Service' }, { timeout: 3000 }));
+  await user.click(await screen.findByRole('button', { name: 'Report a service' }, { timeout: 3000 }));
   await user.type(screen.getByRole('textbox', { name: 'Service name' }), 'Sent Service');
-  await pressSend(user, 'Submit Report');
+  await pressSend(user, 'Submit report');
   await screen.findByRole('heading', { name: 'Report received' });
 
   const wise = await screen.findByRole('link', { name: /Wise/ });
