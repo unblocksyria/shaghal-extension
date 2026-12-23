@@ -407,14 +407,14 @@ export function useScreenshots(pageUrl?: string | null): ScreenshotList & {
 }
 
 /**
- * Upload URLs are kept in the list, so a resend after a refusal reuses them.
- * Refuses while a capture or editor is open, since that screenshot would go unedited.
- */
-/**
  * Uploads every screenshot in `lists`, in order, and returns their addresses
  * per list. Each upload needs its own verification, so the next one is
  * fetched while the current file uploads, and the last upload fetches the
  * token for `then`, the form send that follows.
+ *
+ * Upload URLs are kept in the list, so a resend after a refusal reuses them.
+ * Refuses while a capture or editor is open, since that screenshot would go
+ * unedited.
  */
 export async function uploadScreenshots(
   lists: ScreenshotList[],
@@ -591,7 +591,7 @@ export function ScreenshotField(props: {
     return null;
   };
 
-  // A pasted image goes in like a dropped one (issue 46). A paste without an
+  // A pasted image goes in like a dropped one. A paste without an
   // image, such as text into a note, is left alone.
   const onPaste = useEffectEvent((event: ClipboardEvent) => {
     const files = Array.from(event.clipboardData?.files ?? []).filter((file) => file.type.startsWith('image/'));

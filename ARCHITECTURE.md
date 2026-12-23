@@ -452,17 +452,17 @@ Firefox lets you withdraw access to websites in the add-on's settings, and
 Chrome's site-access menu can withhold it. The panel then can't look up a page or
 send anything, so it shows a notice with a button that asks for the access again.
 
-| Store                    | Keys                                                                          | Lifetime                                            |
-| ------------------------ | ----------------------------------------------------------------------------- | --------------------------------------------------- |
-| `chrome.storage.local`   | `testerEmail`, `language`, `voteHint:<slug>` (and legacy `votedServiceSlugs`) | Until cleared                                       |
-| `chrome.storage.session` | `pendingReceipt:<path>:<target>`, `draft:<form>:<serviceKey>`                 | Until the browser restarts or the extension reloads |
-| `localStorage`           | `theme`                                                                       | Until cleared                                       |
+| Store                    | Keys                                                                             | Lifetime                                            |
+| ------------------------ | -------------------------------------------------------------------------------- | --------------------------------------------------- |
+| `chrome.storage.local`   | `testerEmail`, `language`, `voteHint:<slug>`, `sent:<time>:<id>`, `firstRunSeen` | Until cleared                                       |
+| `chrome.storage.session` | `pendingReceipt:<path>:<target>`, `draft:<form>:<serviceKey>`, `cache.<answer>`  | Until the browser restarts or the extension reloads |
+| `localStorage`           | `theme`                                                                          | Until cleared                                       |
 
 The saved email changes only after a successful submission with an email, or in
 Settings, where saving it blank clears it. Vote hints are separate keys, so panels
 update each other through storage events without overwriting each other. No
-browsing history is stored, and a screenshot is written only as part of the draft
-described above. Service logos load from the hosts the API supplies, without a
+browsing history is written to disk, and a screenshot is stored only as part of
+the draft described above. Service logos load from the hosts the API supplies, without a
 referrer.
 
 Chrome 123 is the minimum, for CSS `light-dark()`. Other Chromium browsers need

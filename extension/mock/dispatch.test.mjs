@@ -6,7 +6,7 @@ import { dispatch, matchAnswerFor } from './dispatch.mjs';
 
 const KEY = { 'idempotency-key': 'test-key-1' };
 
-describe('lookup dispatch by page host (AC-3)', () => {
+describe('lookup dispatch by page host', () => {
   it('answers netflix.com with the single match payload', () => {
     const { status, body } = dispatch(
       'POST',
@@ -29,14 +29,14 @@ describe('lookup dispatch by page host (AC-3)', () => {
     expect(JSON.parse(body).data).toEqual({ service: null, matchType: null, alternatives: [] });
   });
 
-  it('answers a malformed lookup with 400 (AC-8)', () => {
+  it('answers a malformed lookup with 400', () => {
     const bad = dispatch('POST', '/services/match', 'not json at all');
     const missingUrl = dispatch('POST', '/services/match', JSON.stringify({ locale: 'en' }));
     expect(bad.status).toBe(400);
     expect(missingUrl.status).toBe(400);
   });
 
-  it('reads every fixture as valid JSON, wrapped in data (AC-2)', () => {
+  it('reads every fixture as valid JSON, wrapped in data', () => {
     const reads = [
       dispatch('GET', '/services/svc-netflix', ''),
       dispatch('GET', '/services', ''),
@@ -72,7 +72,7 @@ describe("the panel's other reads", () => {
   });
 });
 
-describe('writes (AC-4)', () => {
+describe('writes', () => {
   it('answers a vote with a count that moves, then down on unvote', () => {
     const up = dispatch('POST', '/services/svc-netflix/vote', '');
     expect(up.status).toBe(200);
@@ -106,7 +106,7 @@ describe('writes (AC-4)', () => {
   });
 });
 
-describe('receipts magic key convention (AC-5)', () => {
+describe('receipts magic key convention', () => {
   it('answers the three states by key suffix', () => {
     const send = (key) => JSON.parse(dispatch('POST', '/submission-receipts', JSON.stringify({ key })).body);
     expect(send('abc-completed')).toEqual({ state: 'completed', status: 200 });
@@ -120,7 +120,7 @@ describe('receipts magic key convention (AC-5)', () => {
   });
 });
 
-describe('edges (AC-8)', () => {
+describe('edges', () => {
   it('answers an unknown route with 404', () => {
     expect(dispatch('GET', '/nope', '').status).toBe(404);
     expect(dispatch('POST', '/corrections/extra', '', KEY).status).toBe(404);
@@ -136,20 +136,20 @@ describe('host parsing helpers', () => {
     expect(matchAnswerFor(':: garbage')).toBe('match-none');
   });
 
-  it('answers www subdomains like the apex host (AC-3)', () => {
+  it('answers www subdomains like the apex host', () => {
     expect(matchAnswerFor('https://www.netflix.com/browse')).toBe('match');
     expect(matchAnswerFor('https://www.google.com/maps')).toBe('match-many');
     expect(matchAnswerFor('https://netflix.example.com')).toBe('match-none');
   });
 
-  it('keeps the answer free of the locale the client sends (AC-2)', () => {
+  it('keeps the answer free of the locale the client sends', () => {
     const en = dispatch('POST', '/services/match', JSON.stringify({ url: 'https://netflix.com', locale: 'en' }));
     const ar = dispatch('POST', '/services/match', JSON.stringify({ url: 'https://netflix.com', locale: 'ar' }));
     expect(en.body).toBe(ar.body);
   });
 });
 
-describe('a fetched record carries the picked service identity (AC-2)', () => {
+describe('a fetched record carries the picked service identity', () => {
   it('answers a known slug with its own identity fields', () => {
     const { body } = dispatch('GET', '/services/google', '');
     const record = JSON.parse(body).data;
@@ -162,7 +162,7 @@ describe('a fetched record carries the picked service identity (AC-2)', () => {
   });
 });
 
-describe('vote counts follow the fixture the card shows (AC-4)', () => {
+describe('vote counts follow the fixture the card shows', () => {
   it('moves a pick list count by one per vote, starting from its fixture value', () => {
     const up = JSON.parse(dispatch('POST', '/services/youtube/vote', '').body).voteCount;
     const down = JSON.parse(dispatch('DELETE', '/services/youtube/vote', '').body).voteCount;

@@ -119,7 +119,7 @@ The mock picks the card state from the page you open in the test tab:
 
 | Open a page on           | Card you get                               |
 | ------------------------ | ------------------------------------------ |
-| `netflix.com` (and subs) | One matched service, usable, vote count 13 |
+| `netflix.com` (and subs) | One matched service, usable, vote count 12 |
 | `google.com` (and subs)  | A pick list of tracked services            |
 | anything else            | Not tracked, with the suggest form         |
 

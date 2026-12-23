@@ -72,7 +72,7 @@ const receiptMagic = (key) =>
       : { state: 'expired' };
 
 // Which lookup answer a page gets: one match for netflix, a pick list for
-// google, nothing tracked for anything else (spec AC-3).
+// google, nothing tracked for anything else.
 export function matchAnswerFor(url) {
   const host = hostOf(url);
   if (host === null) return 'match-none';

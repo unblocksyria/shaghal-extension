@@ -1,7 +1,7 @@
 // Integration tests over real HTTP: these prove the server.mjs wrapper keeps
 // the dispatch's answers intact on the wire, exactly what the panel's fetch
-// will receive. Port 8787 is fixed by the feature, so this file must run
-// without a dev mock already listening on that port.
+// will receive. Port 8787 is fixed, so this file must run without a dev mock
+// already listening on it.
 import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -30,7 +30,7 @@ async function ready() {
 await import('./server.mjs');
 await ready();
 
-describe('the HTTP wrapper keeps answers intact (AC-2)', () => {
+describe('the HTTP wrapper keeps answers intact', () => {
   it('answers the reads with the query string the client sends', async () => {
     for (const path of ['/functionalities?locale=ar', '/categories?locale=en']) {
       const res = await fetch('http://localhost:8787' + path);
@@ -72,7 +72,7 @@ describe('the HTTP wrapper keeps answers intact (AC-2)', () => {
   });
 });
 
-describe('CORS, so local pages and the dev build can call the mock (AC-6)', () => {
+describe('CORS, so local pages and the dev build can call the mock', () => {
   it('answers a preflight with 204 and permits the client headers', async () => {
     const res = await fetch('http://localhost:8787/services/match', {
       method: 'OPTIONS',
@@ -89,7 +89,7 @@ describe('CORS, so local pages and the dev build can call the mock (AC-6)', () =
   });
 });
 
-describe('a busy port fails with a clear message (AC-8)', () => {
+describe('a busy port fails with a clear message', () => {
   it('the second instance exits 1 and names the escape', async () => {
     let stderr = '';
     let code = null;

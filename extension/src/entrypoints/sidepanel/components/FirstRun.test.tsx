@@ -28,9 +28,9 @@ describe('the first run', () => {
     await openPanel('https://unreadable.example/');
     cleanup();
     const read = fakeBrowser.storage.local.get.bind(fakeBrowser.storage.local);
-    vi.spyOn(fakeBrowser.storage.local, 'get').mockImplementation((keys?: unknown) =>
-      keys === 'firstRunSeen' ? Promise.reject(new Error('storage is gone')) : read(keys as never),
-    );
+    const unreadable = (keys: unknown): unknown =>
+      keys === 'firstRunSeen' ? Promise.reject(new Error('storage is gone')) : read(keys as never);
+    vi.spyOn(fakeBrowser.storage.local, 'get').mockImplementation(unreadable);
     render(<SidePanelApp />);
     await screen.findByRole('button', { name: /I need this/ }, { timeout: 3000 });
     expect(screen.queryByRole('heading', { name: 'How a test counts' })).toBeNull();

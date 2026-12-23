@@ -78,14 +78,6 @@ it('preserves concurrent votes for different services and updates other windows'
 });
 
 describe('the local hint', () => {
-  it('reads the older list of voted services, unless a newer per-service hint exists', async () => {
-    await fakeBrowser.storage.local.set({ votedServiceSlugs: ['netflix', 'spotify'] });
-    expect(await hasVoted('netflix')).toBe(true);
-    expect(await hasVoted('youtube')).toBe(false);
-    await fakeBrowser.storage.local.set({ 'voteHint:netflix': false });
-    expect(await hasVoted('netflix')).toBe(false);
-  });
-
   it('assumes no vote when storage cannot be read', async () => {
     vi.spyOn(chrome.storage.local, 'get').mockRejectedValueOnce(new Error('unavailable'));
     expect(await hasVoted('netflix')).toBe(false);

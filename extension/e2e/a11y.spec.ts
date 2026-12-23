@@ -5,7 +5,7 @@ import { TEST_PAGE_ORIGIN } from './stubs';
 
 /**
  * Accessibility checks of the panel's main states, in English and in the
- * right-to-left Arabic layout (issue 54), against WCAG 2.2 AA and axe's best
+ * right-to-left Arabic layout, against WCAG 2.2 AA and axe's best
  * practices. Serious and critical violations fail the test. A rule that needs a real fix can be listed in KNOWN with the
  * issue that tracks it, so the check can land before the fix.
  */

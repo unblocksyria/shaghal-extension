@@ -383,11 +383,6 @@ dialog::backdrop {
     background-color: var(--us-hover-tint);
   }
 
-  &.us-btn-ghost:hover {
-    background-color: var(--us-hover-tint);
-    color: var(--us-accent-text);
-  }
-
   &.us-btn-danger:hover {
     filter: brightness(1.15);
   }

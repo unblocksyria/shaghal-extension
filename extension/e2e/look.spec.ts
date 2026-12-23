@@ -159,7 +159,7 @@ for (const { name, language, width, text } of [
   }) => {
     const match = (JSON.parse(stubFor('POST', '/services/match')?.body ?? '') as { data: Record<string, unknown> })
       .data;
-    // Untested, so the card leads with the test until it learns that one can't count from here.
+    // Untested, so the button asks for a test until the card learns that one can't count from here.
     const service = { ...(match.service as Record<string, unknown>), availability: 'unknown' };
     let release = () => {};
     const held = new Promise<void>((resolve) => (release = resolve));

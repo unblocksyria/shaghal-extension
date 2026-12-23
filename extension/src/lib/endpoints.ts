@@ -29,7 +29,6 @@ const isFunctionality = (value: unknown) =>
   part(value) &&
   LEVELS.includes(String(value.level)) &&
   ['description', 'changedAt', 'lastObservedAt'].every((key) => optionalText(value[key])) &&
-  optionalBoolean(value.isCore) &&
   (value.history === undefined || Array.isArray(value.history));
 
 const isPartCheck = (value: unknown): value is PartCheck =>
@@ -37,8 +36,7 @@ const isPartCheck = (value: unknown): value is PartCheck =>
   LEVELS.includes(String(value.level)) &&
   text(value.observedAt) &&
   Number.isFinite(Date.parse(value.observedAt)) &&
-  optionalText(value.description) &&
-  (value.evidenceUrls === undefined || value.evidenceUrls === null || listOf(text)(value.evidenceUrls));
+  optionalText(value.description);
 
 /** A part's past checks, newest first, without any the API sent malformed. */
 export function partChecks(part: ServiceFunctionality): PartCheck[] {
@@ -100,8 +98,6 @@ export interface ServiceFunctionality {
   changedAt?: string | null;
   /** When a tester last checked it, which the card shows as "Checked". */
   lastObservedAt?: string | null;
-  /** Whether this is the part that decides the service's status. */
-  isCore?: boolean;
   /** Past checks, newest first. Read through partChecks. */
   history?: PartCheck[];
 }
@@ -110,7 +106,6 @@ export interface ServiceFunctionality {
 export interface PartCheck {
   level: 'working' | 'failing' | 'unknown';
   description?: string | null;
-  evidenceUrls?: string[] | null;
   observedAt: string;
 }
 
@@ -150,7 +145,6 @@ export async function getServiceBySlug(slug: string): Promise<ApiResult<ServiceR
 export interface FunctionalityItem {
   slug: string;
   name: string;
-  isCore?: boolean;
 }
 
 export interface CategoryItem {
@@ -244,7 +238,7 @@ export async function matchService(url: string, signal?: AbortSignal): Promise<A
 }
 
 /** The search may return at most this many candidates, as many as the pick list shows. */
-export const SEARCH_LIMIT = 5;
+const SEARCH_LIMIT = 5;
 
 /**
  * Finds services by name for the "not tracked" card's search, as
@@ -281,20 +275,12 @@ export async function servicesToTest(
 }
 
 export interface DuplicateCheck {
-  hasDuplicate: boolean;
   /** `pending` when the site is waiting for review, `published` when it is already tracked. */
   duplicateType: 'none' | 'pending' | 'published';
-  existingService?: { slug: string; name: string };
 }
 
 function isDuplicateCheck(value: unknown): boolean {
-  return (
-    record(value) &&
-    typeof value.hasDuplicate === 'boolean' &&
-    ['none', 'pending', 'published'].includes(String(value.duplicateType)) &&
-    (value.existingService === undefined ||
-      (record(value.existingService) && text(value.existingService.slug) && text(value.existingService.name)))
-  );
+  return record(value) && ['none', 'pending', 'published'].includes(String(value.duplicateType));
 }
 
 /** Whether a site was already sent or is already tracked. Unwrapped, unlike the other reads. */

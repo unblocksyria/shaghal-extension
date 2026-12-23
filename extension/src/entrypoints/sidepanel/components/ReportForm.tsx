@@ -45,7 +45,7 @@ const DEFAULT_PART_KEYS: Record<string, 'report.partCoreUse' | 'report.partLandi
 };
 
 /**
- * The catalogue's catch-all part. A named part (issue 49) takes its place, so
+ * The catalogue's catch-all part. A named part takes its place, so
  * the picker never offers two ways to say "something else".
  */
 const CATCH_ALL_SLUG = 'unspecified';

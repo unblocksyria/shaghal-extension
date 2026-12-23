@@ -44,13 +44,13 @@ function formatCount(count: number): string {
   return count.toLocaleString(intlLocale(activeLanguage()));
 }
 
-/** "Checked 1 Sep 2026", in the active locale. */
+/** "Checked 1 Sep, 2026", in the active locale. */
 function checkedText(iso: string | null): string | null {
   const date = shortDate(iso);
   return date === null ? null : i18next.t('card.checked', { date });
 }
 
-/** "Since 16 Feb 2026", in the active locale. */
+/** "Since 16 Feb, 2026", in the active locale. */
 function sinceText(iso: string | null | undefined): string | null {
   const date = shortDate(iso);
   return date === null ? null : i18next.t('card.since', { date });
@@ -418,7 +418,7 @@ const PROGRESS: ProgressStatus[] = [
   'declined',
 ];
 
-/** How far outreach to the company has gone, and the story so far (issue 47). */
+/** How far outreach to the company has gone, and the story so far. */
 function OutreachSection(props: { record: ServiceRecord }) {
   const { t } = useTranslation();
   const status = PROGRESS.find((value) => value === props.record.progressStatus);
@@ -441,7 +441,7 @@ function OutreachSection(props: { record: ServiceRecord }) {
   );
 }
 
-/** Where to ask the company about the block (issue 41). */
+/** Where to ask the company about the block. */
 function ContactRow(props: { name: string; record: ServiceRecord }) {
   const { t } = useTranslation();
   const page = webUrl(props.record.supportUrl);

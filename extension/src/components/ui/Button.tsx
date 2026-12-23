@@ -1,6 +1,6 @@
 import React from 'react';
 
-export type ButtonVariant = 'primary' | 'gold' | 'outline' | 'surface' | 'ghost' | 'danger';
+export type ButtonVariant = 'primary' | 'gold' | 'outline' | 'surface' | 'danger';
 export type ButtonSize = 'sm' | 'md' | 'lg';
 
 interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {

@@ -2,8 +2,6 @@ import { removeVoteForService, voteForService } from './endpoints';
 import { i18next } from './i18n';
 import { apiErrorMessage } from './api';
 
-const VOTED_KEY = 'votedServiceSlugs';
-
 /**
  * Local record of this browser's votes, one key per service.
  *
@@ -21,10 +19,8 @@ async function writeVoted(slug: string, voted: boolean): Promise<void> {
 
 export async function hasVoted(slug: string): Promise<boolean> {
   const key = hintKey(slug);
-  const stored: Record<string, unknown> = await chrome.storage.local.get([key, VOTED_KEY]).catch(() => ({}));
-  if (typeof stored[key] === 'boolean') return stored[key];
-  // Legacy list of slugs. Read without migrating, since a migration could overwrite a concurrent vote.
-  return Array.isArray(stored[VOTED_KEY]) && stored[VOTED_KEY].includes(slug);
+  const stored: Record<string, unknown> = await chrome.storage.local.get(key).catch(() => ({}));
+  return stored[key] === true;
 }
 
 export function watchVote(slug: string, changed: (voted: boolean) => void): () => void {
